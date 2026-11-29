@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Life: Habit Tracker</title>
+<meta name="description" content="New Life is a free habit tracker: daily habits with streaks, weekly sport goals and counters for quitting smoking, alcohol and other bad habits, with money saved. Available in 26 languages.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0f1013">
+<meta property="og:type" content="website">
+<meta property="og:title" content="New Life: Habit Tracker">
+<meta property="og:description" content="Daily habits, weekly sport goals and quit trackers with money saved. 26 languages.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1013'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%232a2c35' stroke-width='7'/%3E%3Cpath d='M32 13a19 19 0 1 1-18 13' fill='none' stroke='%2344e444' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1013'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%232a2c35' stroke-width='7'/%3E%3Cpath d='M32 13a19 19 0 1 1-18 13' fill='none' stroke='%2344e444' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* VOICE: спокойный, ночной, мотивирующий без крика
+   IDEA: ночной пульт — у каждого раздела своё кольцо, цвет от красного к зелёному
+   PICTURE: кольцо прогресса в каждом разделе + анимированная инструкция
+   COLOUR and TYPE: графит, акцент цвета слоновой кости, цвет кольца по прогрессу; Unbounded + Onest
+   LAYOUT: разделы переключаются нижним меню, как в мобильных приложениях */
+:root{color-scheme:dark;--bg:#0f1013;--panel:#16171c;--panel2:#1c1d24;--line:#2a2c35;--ink:#eceef3;--mute:#9a9ca8;--acc:#e6e1d6;--coral:#ff7a66;--pc:hsl(0 75% 60%)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg) radial-gradient(900px 500px at 85% -10%,rgba(140,150,255,.08),transparent 60%);background-attachment:fixed;color:var(--ink);font:16px/1.55 Onest,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100vh}
+body.noscroll{overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,.brand{font-family:Unbounded,Onest,sans-serif}
+h1{font-weight:600;font-size:clamp(26px,5vw,40px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+h2{font-weight:600;font-size:clamp(20px,3.5vw,26px);line-height:1.15;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.band{padding:clamp(18px,4vw,40px) max(5vw,16px) 120px;max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px}
+.bsub{font-family:Onest,sans-serif;font-weight:500;font-size:.62em;color:var(--mute);white-space:nowrap}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px rgba(230,225,214,.45);flex:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);max-width:1240px;margin:0 auto}
+.who{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghost{background:none;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px}
+.ghost:hover{border-color:var(--mute)}
+.primary{background:var(--acc);color:#141519;border:0;border-radius:12px;min-height:48px;padding:0 20px;font-weight:600}
+.primary:hover{filter:brightness(1.06)}
+input,select{width:100%;min-height:48px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+select{padding:0 12px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;text-align:start;line-height:46px}
+input[type=date]::-webkit-date-and-time-value{text-align:start;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8)}
+#qerr{margin:0}
+input:focus,select:focus{border-color:var(--acc);outline:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,26px)}
+.field{display:block;margin-bottom:14px}
+.field>span,.ql>span{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.note{font-size:13px;color:var(--mute);margin:16px 0 0}
+/* auth */
+.auth{display:grid;place-items:center;min-height:100vh;padding:24px 16px}
+.authbox{width:100%;max-width:440px}
+.authbox .brand{font-size:28px;margin-bottom:8px}
+.lead{color:var(--mute);margin:0 0 20px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:18px}
+.tabs button{background:none;border:0;border-radius:9px;min-height:40px;color:var(--mute)}
+.tabs button.on{background:var(--panel2);color:var(--ink)}
+.err{color:var(--coral);min-height:22px;font-size:14px;margin:0 0 8px}
+.authbox .primary{width:100%}
+.link{display:block;width:100%;background:none;border:0;color:var(--acc);min-height:44px;margin-top:6px}
+.link:hover{text-decoration:underline}
+.authbox .note{text-align:center}
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:20px;align-items:start}
+.col{display:grid;gap:16px}
+.ringcard{text-align:center}
+.ring{width:100%;max-width:220px;aspect-ratio:1;display:block;margin:0 auto;overflow:visible}
+.ring .bgc{stroke:var(--line)}
+.ring .fg{stroke:var(--pc);transition:stroke-dashoffset .6s ease,stroke .6s;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--pc) 50%,transparent))}
+.ring .big{font-family:Unbounded,Onest,sans-serif;font-size:22px;font-weight:600;fill:var(--pc);transition:fill .6s}
+.ringcard p{margin:10px 0 0;color:var(--mute)}
+.ringcard p b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.stat{background:var(--bg);border-radius:14px;padding:12px 10px}
+.stat b{display:block;font-size:20px;font-family:Unbounded,Onest,sans-serif;font-weight:500;overflow-wrap:anywhere}
+.stat small{color:var(--mute);font-size:13px;line-height:1.3;display:block;margin-top:2px}
+.addrow{display:flex;gap:10px;margin-bottom:16px}
+.addrow .primary{flex:none}
+.item{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.item:last-child{margin-bottom:0}
+.list .item{background:var(--panel)}
+.hh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.hn{flex:1;font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.streak{font-size:13px;color:var(--mute);white-space:nowrap}
+.streak.hot{color:var(--acc)}
+.x{background:none;border:0;color:var(--mute);width:44px;height:44px;border-radius:10px;font-size:22px;flex:none;line-height:1}
+.x:hover{color:var(--coral);background:rgba(255,122,102,.1)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.day{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;align-content:center;font-weight:600;padding:4px 0;transition:background .2s,transform .1s}
+.day small{font-weight:400;font-size:12px;color:var(--mute);line-height:1.1;max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.day:active{transform:scale(.94)}
+.day.today{border-color:var(--mute)}
+.day.on{background:var(--acc);border-color:var(--acc);color:#141519}
+.day.on small{color:#55524a}
+.day:disabled{opacity:.35;cursor:default;transform:none}
+.empty{text-align:center;padding:20px 8px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.empty .chips{justify-content:center}
+.chips button{background:var(--bg);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px}
+.chips button:hover{border-color:var(--acc);color:var(--acc)}
+.qform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
+.qform .full{grid-column:1/-1}
+.list{display:grid;gap:12px}
+.list .item{margin:0}
+.gcount{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:-2px 0 12px;color:var(--mute)}
+.gcount b{font-family:Unbounded,Onest,sans-serif;font-size:40px;font-weight:600;line-height:1;color:var(--ink)}
+.gcount b small{font-size:22px;color:var(--mute)}
+.gstat{font-size:14px;margin-left:auto}
+.gstat.ok{color:hsl(120 60% 62%)}
+.item .days{margin:12px 0 14px}
+.bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .6s,background .6s}
+.qtime{color:var(--mute);margin:-2px 0 12px}
+.qtime b{font-family:Unbounded,Onest,sans-serif;font-size:40px;font-weight:600;color:var(--ink);line-height:1;margin-right:4px}
+.qtime span{white-space:nowrap}
+.qnext{font-size:13px;color:var(--mute);margin:8px 0 12px}
+.qmeta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-bottom:12px}
+.qmeta:last-child{margin-bottom:0}
+.qmeta b{color:var(--ink);white-space:nowrap}
+.wide{width:100%}
+.qconfirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.qconfirm button{min-height:44px;border-radius:12px;padding:0 14px;border:1px solid var(--line);background:var(--bg)}
+.qconfirm .danger{background:var(--coral);border-color:var(--coral);color:#141519;font-weight:600}
+.warn{margin-top:4px}
+.prow{display:grid;gap:4px;margin-bottom:18px}
+.prow b{font-size:20px}
+.prow span{color:var(--mute);overflow-wrap:anywhere}
+.pbtns{display:grid;gap:10px;margin-top:6px}
+/* paywall */
+.pwslot:empty{display:none}
+.pwslot{margin-bottom:16px}
+.pw{max-width:620px;border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.pwhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-bottom:12px}
+.pbadge{background:var(--acc);color:#141519;font-weight:700;font-size:12px;border-radius:99px;padding:3px 10px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.plan{position:relative;text-align:start;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:2px;min-height:44px}
+.plan b{font-size:15px}
+.plan .price{font-family:Unbounded,Onest,sans-serif;font-size:22px;font-weight:600;margin-top:4px}
+.plan small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.plan.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--bg))}
+.ptag{position:absolute;top:-10px;right:10px;background:hsl(120 55% 45%);color:#fff;font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.pwbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px}
+.pwbar span{color:var(--mute)}
+.pwbar .ghost{min-height:40px}
+.psub{background:var(--bg);border-radius:14px;padding:12px 14px;margin-bottom:16px;display:grid;gap:8px}
+.psub .ghost{justify-self:start}
+.tlock{position:absolute;top:2px;right:calc(50% - 26px);width:14px!important;height:14px!important;color:var(--acc)}
+.tabbar button{position:relative}
+@media(max-width:420px){.plans{grid-template-columns:1fr}}
+/* tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(6,7,8,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{background:none;border:0;color:var(--mute);display:grid;justify-items:center;gap:3px;min-height:56px;padding:4px 2px;font-size:12px;font-weight:600;line-height:1.15;border-radius:12px}
+.tabbar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabbar svg{width:26px;height:26px}
+.tabbar button.on{color:var(--ink)}
+.tabbar button.on svg{color:var(--acc);filter:drop-shadow(0 0 6px rgba(230,225,214,.35))}
+.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;transform:translate(-50%,40px);opacity:0;visibility:hidden;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;transition:transform .3s,opacity .3s,visibility .3s;width:max-content;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+#toast button{background:none;border:0;color:var(--acc);font-weight:600;min-height:44px;padding:0 12px;flex:none}
+/* onboarding */
+.ob{position:fixed;inset:0;z-index:50;background:rgba(5,6,8,.9);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;overflow:auto}
+.obbox{position:relative;width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:16px 20px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.obx{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:24px;line-height:1;z-index:2}
+.obx:hover{border-color:var(--mute)}
+.stage{height:232px;border-radius:18px;background:var(--bg);display:grid;place-items:center;overflow:hidden;margin:44px 0 18px;position:relative}
+.ob h2{margin-bottom:6px}
+.ob p{color:var(--mute);margin:0;min-height:4.6em}
+.obdots{display:flex;gap:6px;justify-content:center;margin:16px 0}
+.obdots i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .3s,background .3s}
+.obdots i.on{width:22px;background:var(--acc)}
+.obnav{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.obnav .solo{grid-column:1/-1}
+/* scenes */
+.mk2{width:268px;max-width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px}
+.mrow{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.mname{font-weight:600;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mmute{color:var(--mute);font-size:12px;white-space:nowrap}
+.mcells{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.mc{height:36px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;align-content:center;font-size:12px;line-height:1.1;font-weight:600;transition:background .15s,border-color .15s}
+.mc small{font-size:9px;color:var(--mute);font-weight:400;max-width:100%;overflow:hidden}
+.mc.on{background:var(--acc);border-color:var(--acc);color:#141519}.mc.on small{color:#55524a}
+.mc.today{border-color:var(--mute)}
+.mbar2{height:7px;border-radius:99px;background:var(--bg);overflow:hidden;margin:8px 0}
+.mbar2 i{display:block;height:100%;border-radius:99px;width:0;transition:width .2s,background .2s}
+.fing{position:absolute;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:rgba(236,238,243,.85);box-shadow:0 0 0 6px rgba(236,238,243,.18);pointer-events:none;opacity:0;z-index:3}
+.mring{width:64px;height:64px;flex:none;display:block}
+.mring text,.big3 text{font-family:Unbounded,Onest,sans-serif;font-weight:600}
+.big3{display:flex;gap:14px;justify-content:center}
+.big3>div{text-align:center;font-size:12px;color:var(--mute);width:80px}
+.big3 svg{width:80px;height:80px;display:block;margin:0 auto 6px}
+.big3 span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbig{font-family:Unbounded,Onest,sans-serif;font-size:28px;font-weight:600;line-height:1}
+.mok{color:hsl(120 60% 62%)}
+.coin{position:absolute;right:26px;bottom:22px;width:22px;height:22px;border-radius:50%;background:hsl(45 85% 60%);color:#3a2c00;font-size:13px;font-weight:700;display:grid;place-items:center;animation:coin .93s ease-out infinite}
+@keyframes coin{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+.s5{display:grid;gap:12px;justify-items:center}
+.s5scr{width:280px;max-width:100%;height:92px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;align-content:center;gap:6px}
+.s5ic{width:30px;height:30px;color:var(--acc)}
+.mnav2{width:280px;max-width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#060708;border:1px solid var(--line);border-radius:14px;padding:6px}
+.mt{display:grid;justify-items:center;gap:2px;font-size:10px;color:var(--mute);padding:6px 2px;border-radius:10px;transition:background .15s,color .15s}
+.mt svg{width:20px;height:20px}
+.mt span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt.on{color:var(--ink);background:var(--panel2)}.mt.on svg{color:var(--acc)}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.ring{max-width:190px}.addrow{flex-direction:column}.qform{grid-template-columns:minmax(0,1fr)}.who{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.coin{display:none}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:24px">New Life: Habit Tracker — please enable JavaScript to use the habit tracker.</p></noscript>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-h" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+  <symbol id="ic-s" viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></symbol>
+  <symbol id="ic-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+  <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="ic-p" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/></symbol>
+</svg>
+
+<div id="auth" class="auth" hidden>
+  <div class="authbox card">
+    <div class="brand"><span class="dot"></span><span data-i="brand"></span><span class="bsub">Habit Tracker</span></div>
+    <p class="lead" data-i="tag"></p>
+    <label class="field"><span data-i="lang"></span><select id="alang"></select></label>
+    <div class="tabs" role="tablist">
+      <button type="button" data-mode="register" class="on" data-i="reg"></button>
+      <button type="button" data-mode="login" data-i="log"></button>
+    </div>
+    <form id="authform" novalidate>
+      <label class="field" id="namefield"><span data-i="nm"></span><input id="aname" autocomplete="name" maxlength="40"></label>
+      <label class="field"><span data-i="em"></span><input id="aemail" type="email" autocomplete="email" inputmode="email"></label>
+      <label class="field"><span id="plabel"></span><input id="apass" type="password" autocomplete="new-password"></label>
+      <p class="err" id="aerr" role="alert"></p>
+      <button class="primary" id="asubmit"></button>
+      <button type="button" class="link" id="forgot" data-i="forgot" hidden></button>
+      <button type="button" class="link" id="back" hidden></button>
+    </form>
+    <p class="note" data-i="demo"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand"><span class="dot"></span><span data-i="brand"></span><span class="bsub">Habit Tracker</span></div>
+    <span class="who" id="uname"></span>
+  </header>
+  <main>
+    <!-- Habits -->
+    <section class="view band" id="v-h">
+      <h1 id="title"></h1>
+      <div class="grid" style="margin-top:16px">
+        <div class="card ringcard" id="rc-h">
+          <div class="rslot"></div>
+          <p><b id="cnt-h"></b> <span data-i="dToday"></span></p>
+          <div class="stats">
+            <div class="stat"><b id="best-h">0</b><small data-i="best"></small></div>
+            <div class="stat"><b id="w7-h">0%</b><small data-i="w7"></small></div>
+          </div>
+        </div>
+        <div class="card">
+          <form id="add" class="addrow" novalidate>
+            <input id="newh" maxlength="60" data-ip="hPh" data-ia="hPh">
+            <button class="primary" data-i="add"></button>
+          </form>
+          <div id="habits"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sport -->
+    <section class="view band" id="v-s" hidden>
+      <h1 data-i="sT"></h1>
+      <p class="sub" data-i="sSub"></p>
+      <div class="pwslot" id="pw-s"></div>
+      <div class="grid">
+        <div class="card ringcard" id="rc-s">
+          <div class="rslot"></div>
+          <p data-i="sRing"></p>
+          <div class="stats">
+            <div class="stat"><b id="met-s">0</b><small data-i="gMet"></small></div>
+            <div class="stat"><b id="wk-s">0</b><small data-i="wWeek"></small></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <form id="gadd" class="qform" novalidate>
+              <label class="ql full"><span data-i="sName"></span><input id="gname" maxlength="40" data-ip="sPh"></label>
+              <label class="ql"><span data-i="perW"></span><select id="gtarget"></select></label>
+              <button class="primary" data-i="addG"></button>
+            </form>
+            <div class="chips" id="gchips"></div>
+          </div>
+          <div id="goals" class="list"></div>
+          <p class="empty" id="gempty" data-i="sEmpty"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quit -->
+    <section class="view band" id="v-q" hidden>
+      <h1 data-i="qT"></h1>
+      <p class="sub" data-i="qSub"></p>
+      <div class="pwslot" id="pw-q"></div>
+      <div class="grid">
+        <div class="card ringcard" id="rc-q">
+          <div class="rslot"></div>
+          <p data-i="qRing"></p>
+          <div class="stats">
+            <div class="stat"><b id="money-q">0</b><small data-i="money"></small></div>
+            <div class="stat"><b id="rec-q">0</b><small data-i="record"></small></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <form id="qadd" class="qform" novalidate>
+              <label class="ql full"><span data-i="qWhat"></span><input id="qname" maxlength="40" data-ip="qPh"></label>
+              <label class="ql"><span data-i="cost"></span><input id="qcost" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+              <label class="ql"><span data-i="since"></span><input id="qstart" type="date"></label>
+              <p class="err full" id="qerr" role="alert" hidden></p>
+              <button class="primary full" data-i="startC"></button>
+            </form>
+            <div class="chips" id="qchips"></div>
+          </div>
+          <div id="quits" class="list"></div>
+          <p class="empty" id="qempty" data-i="qEmpty"></p>
+          <p class="note warn" data-i="warn"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Profile -->
+    <section class="view band" id="v-p" hidden>
+      <h1 data-i="pT"></h1>
+      <div class="card" style="max-width:520px;margin-top:16px">
+        <div class="prow"><b id="pname"></b><span id="pemail"></span></div>
+        <div class="psub" id="psub"></div>
+        <label class="field"><span data-i="lang"></span><select id="plang"></select></label>
+        <div class="pbtns">
+          <button class="primary" id="pguide" data-i="guide"></button>
+          <button class="ghost" id="logout"></button>
+        </div>
+        <p class="note" data-i="demo"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Menu">
+    <button data-tab="h"><svg class="ic" aria-hidden="true"><use href="#ic-h"/></svg><span data-i="tH"></span></button>
+    <button data-tab="s"><svg class="ic tlock" aria-hidden="true" hidden><use href="#ic-lock"/></svg><svg class="ic" aria-hidden="true"><use href="#ic-s"/></svg><span data-i="tS"></span></button>
+    <button data-tab="q"><svg class="ic tlock" aria-hidden="true" hidden><use href="#ic-lock"/></svg><svg class="ic" aria-hidden="true"><use href="#ic-q"/></svg><span data-i="tQ"></span></button>
+    <button data-tab="p"><svg class="ic" aria-hidden="true"><use href="#ic-p"/></svg><span data-i="tP"></span></button>
+  </nav>
+</div>
+
+<div id="ob" class="ob" hidden role="dialog" aria-modal="true" aria-labelledby="obt">
+  <div class="obbox">
+    <button class="obx" id="obx" data-ia="close">×</button>
+    <div class="stage" id="stage"></div>
+    <h2 id="obt"></h2>
+    <p id="obd"></p>
+    <div class="obdots" id="obdots"></div>
+    <div class="obnav"><button class="ghost" id="obprev"></button><button class="primary" id="obnext"></button></div>
+  </div>
+</div>
+
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo"></button></div>
+
+<script>
+{
+const I={
+en:{tag:'Small habits that add up to big changes.',reg:'Sign up',log:'Log in',nm:'Name',em:'Email',pw:'Password (min. 6 characters)',npw:'New password (min. 6 characters)',create:'Create account',enter:'Log in',savepw:'Save new password',forgot:'Forgot password?',back:'Back',demo:'Demo version: accounts and data are stored only in this browser.',lang:'Language',
+eEm:'Enter a valid email',ePw:'Password must be at least 6 characters',eNm:'Please enter your name',eEx:'This email is already registered. Log in or reset your password.',eNf:'No account with this email',eWr:'Wrong email or password',
+tH:'Habits',tS:'Sport',tQ:'Quit',tP:'Profile',today:'Today',dToday:'done today',best:'best streak (days)',w7:'last 7 days',
+hPh:'New habit, e.g. "Read 20 minutes"',add:'Add',hEmpty:'No habits yet. Start with one:',hP:['Drink 2 L of water','Read 20 minutes','Morning exercise','No phone until 10:00','Walk'],
+streak:'streak',noStreak:'start a streak',del:'Delete',deleted:'Deleted: {x}',undo:'Undo',
+sT:'Sport: weekly goals',sSub:'Set how many times a week you want to train and mark your workouts. The week starts on Monday.',sName:'Sport or activity',sPh:'e.g. Gym',perW:'Times per week',addG:'Add goal',
+sP:['Gym','Running','Football','Swimming','Yoga','Cycling','Boxing','Tennis','Basketball','Stretching'],
+thisW:'this week',left:'remaining',gDone:'goal reached',wRow:'Weeks in a row',total:'Total workouts',sRing:'of weekly goals done',gMet:'goals reached',wWeek:'workouts this week',sEmpty:'Add your first goal, e.g. gym 3 times a week.',
+qT:'Quit',qSub:'Time without a bad habit. A relapse is not a failure but a new attempt: your record is kept.',qWhat:'What are you quitting?',qPh:'e.g. Smoking',cost:'Spent per day, € (optional)',since:'Start date',startC:'Start counting',
+qP:['Smoking','Alcohol','Masturbation and porn','Sweets','Social media','Gambling'],
+goal:'Goal',record:'Record',rel:'Relapses',saved:'Saved',year:'Per year',relBtn:'I relapsed',resetQ:'Reset the counter?',yes:'Yes, I relapsed',cancel:'Cancel',restart:'Starting over. Your record: {n}. You can beat it!',
+warn:'If you are heavily dependent on alcohol, stopping abruptly can be dangerous. Talk to a doctor first.',qRing:'average progress to the next goal',money:'saved in total',qEmpty:'Choose a habit you want to get rid of.',h:'h',m:'min',
+pT:'Profile',guide:'Show the guide',close:'Close',next:'Next',go:'Get started',
+o1t:'Welcome to New Life',o1d:'Three sections: habits, sport and quitting bad habits. Each has its own ring that turns from red to green as you progress.',
+o2t:'Daily habits',o2d:'Add a habit and tap a day to mark it done. You can mark past days too.',
+o3t:'Sport by the week',o3d:'Set a goal like "gym 3 times a week" and mark your workouts. The count resets every Monday.',
+o4t:'Quit bad habits',o4d:'The counter shows how long you have held on and how much money you have saved. A relapse resets the counter, but your record stays.',
+o5t:'Everything at hand',o5d:'Switch sections in the bottom menu. In your profile you can change the language and open this guide again.',
+d:{one:'day',other:'days'},x:{one:'time',other:'times'}},
+
+ru:{tag:'Маленькие привычки, которые складываются в большие перемены.',reg:'Регистрация',log:'Вход',nm:'Имя',em:'Email',pw:'Пароль (от 6 символов)',npw:'Новый пароль (от 6 символов)',create:'Создать аккаунт',enter:'Войти',savepw:'Сохранить новый пароль',forgot:'Забыли пароль?',back:'Назад',demo:'Демо-версия: аккаунты и данные хранятся только в этом браузере.',lang:'Язык',
+eEm:'Введите корректный email',ePw:'Пароль должен быть не короче 6 символов',eNm:'Введите имя',eEx:'Этот email уже зарегистрирован. Войдите или сбросьте пароль.',eNf:'Аккаунт с таким email не найден',eWr:'Неверный email или пароль',
+tH:'Привычки',tS:'Спорт',tQ:'Бросаю',tP:'Профиль',today:'Сегодня',dToday:'выполнено сегодня',best:'лучшая серия (дни)',w7:'за 7 дней',
+hPh:'Новая привычка, например «Читать 20 минут»',add:'Добавить',hEmpty:'Пока нет привычек. Начни с одной:',hP:['Выпить 2 л воды','Читать 20 минут','Зарядка','Без телефона до 10:00','Прогулка'],
+streak:'серия',noStreak:'начни серию',del:'Удалить',deleted:'Удалено: {x}',undo:'Вернуть',
+sT:'Спорт: цели на неделю',sSub:'Поставь, сколько раз в неделю хочешь заниматься, и отмечай тренировки. Неделя начинается в понедельник.',sName:'Вид спорта или занятие',sPh:'Например, зал',perW:'Раз в неделю',addG:'Добавить цель',
+sP:['Зал','Бег','Футбол','Плавание','Йога','Велосипед','Бокс','Теннис','Баскетбол','Растяжка'],
+thisW:'на этой неделе',left:'осталось',gDone:'цель выполнена',wRow:'Недель подряд',total:'Всего тренировок',sRing:'недельных целей выполнено',gMet:'целей выполнено',wWeek:'тренировок за неделю',sEmpty:'Добавь первую цель — например, зал 3 раза в неделю.',
+qT:'Бросаю',qSub:'Время без вредной привычки. Срыв — не провал, а новая попытка: рекорд сохраняется.',qWhat:'Что бросаешь',qPh:'Например, курение',cost:'Тратил в день, € (необязательно)',since:'Дата начала',startC:'Начать отсчёт',
+qP:['Курение','Алкоголь','Мастурбация и порно','Сладкое','Соцсети','Азартные игры'],
+goal:'Цель',record:'Рекорд',rel:'Срывов',saved:'Сэкономлено',year:'За год',relBtn:'Был срыв',resetQ:'Сбросить счётчик?',yes:'Да, был срыв',cancel:'Отмена',restart:'Начинаем заново. Рекорд: {n}. Ты сможешь его побить!',
+warn:'При сильной алкогольной зависимости резкий отказ может быть опасен для здоровья — сначала посоветуйся с врачом.',qRing:'в среднем пути к следующей цели',money:'сэкономлено всего',qEmpty:'Выбери привычку, от которой хочешь избавиться.',h:'ч',m:'мин',
+pT:'Профиль',guide:'Показать инструкцию',close:'Закрыть',next:'Далее',go:'Начать',
+o1t:'Добро пожаловать в New Life',o1d:'Три раздела: привычки, спорт и отказ от вредного. В каждом своё кольцо, которое из красного становится зелёным по мере выполнения.',
+o2t:'Привычки на каждый день',o2d:'Добавь привычку и нажимай на день, чтобы отметить выполнение. Отмечать можно и прошлые дни.',
+o3t:'Спорт по неделям',o3d:'Поставь цель, например «зал 3 раза в неделю», и отмечай тренировки. В понедельник счёт начинается заново.',
+o4t:'Бросаю вредное',o4d:'Счётчик показывает, сколько ты держишься и сколько денег сэкономил. Срыв сбрасывает счётчик, но рекорд остаётся.',
+o5t:'Всё под рукой',o5d:'Переключайся между разделами в нижнем меню. В профиле можно сменить язык и снова открыть эту инструкцию.',
+d:{one:'день',few:'дня',many:'дней',other:'дня'},x:{one:'раз',few:'раза',many:'раз',other:'раза'}},
+
+uk:{tag:'Маленькі звички, що складаються у великі зміни.',reg:'Реєстрація',log:'Вхід',nm:'Ім’я',em:'Email',pw:'Пароль (від 6 символів)',npw:'Новий пароль (від 6 символів)',create:'Створити акаунт',enter:'Увійти',savepw:'Зберегти новий пароль',forgot:'Забули пароль?',back:'Назад',demo:'Демоверсія: акаунти й дані зберігаються лише в цьому браузері.',lang:'Мова',
+eEm:'Введіть коректний email',ePw:'Пароль має містити щонайменше 6 символів',eNm:'Введіть ім’я',eEx:'Цей email уже зареєстровано. Увійдіть або скиньте пароль.',eNf:'Акаунт із таким email не знайдено',eWr:'Неправильний email або пароль',
+tH:'Звички',tS:'Спорт',tQ:'Кидаю',tP:'Профіль',today:'Сьогодні',dToday:'виконано сьогодні',best:'найкраща серія (дні)',w7:'за 7 днів',
+hPh:'Нова звичка, наприклад «Читати 20 хвилин»',add:'Додати',hEmpty:'Поки що немає звичок. Почни з однієї:',hP:['Випити 2 л води','Читати 20 хвилин','Зарядка','Без телефону до 10:00','Прогулянка'],
+streak:'серія',noStreak:'почни серію',del:'Видалити',deleted:'Видалено: {x}',undo:'Повернути',
+sT:'Спорт: цілі на тиждень',sSub:'Визнач, скільки разів на тиждень хочеш тренуватися, і відмічай тренування. Тиждень починається в понеділок.',sName:'Вид спорту чи заняття',sPh:'Наприклад, зал',perW:'Разів на тиждень',addG:'Додати ціль',
+sP:['Зал','Біг','Футбол','Плавання','Йога','Велосипед','Бокс','Теніс','Баскетбол','Розтяжка'],
+thisW:'цього тижня',left:'залишилося',gDone:'ціль виконано',wRow:'Тижнів поспіль',total:'Усього тренувань',sRing:'тижневих цілей виконано',gMet:'цілей виконано',wWeek:'тренувань за тиждень',sEmpty:'Додай першу ціль — наприклад, зал 3 рази на тиждень.',
+qT:'Кидаю',qSub:'Час без шкідливої звички. Зрив — не поразка, а нова спроба: рекорд зберігається.',qWhat:'Що кидаєш',qPh:'Наприклад, куріння',cost:'Витрачав на день, € (необов’язково)',since:'Дата початку',startC:'Почати відлік',
+qP:['Куріння','Алкоголь','Мастурбація і порно','Солодке','Соцмережі','Азартні ігри'],
+goal:'Ціль',record:'Рекорд',rel:'Зривів',saved:'Заощаджено',year:'За рік',relBtn:'Був зрив',resetQ:'Скинути лічильник?',yes:'Так, був зрив',cancel:'Скасувати',restart:'Починаємо знову. Рекорд: {n}. Ти зможеш його побити!',
+warn:'За сильної алкогольної залежності різка відмова може бути небезпечною для здоров’я — спершу порадься з лікарем.',qRing:'у середньому шляху до наступної цілі',money:'заощаджено загалом',qEmpty:'Обери звичку, якої хочеш позбутися.',h:'год',m:'хв',
+pT:'Профіль',guide:'Показати інструкцію',close:'Закрити',next:'Далі',go:'Почати',
+o1t:'Ласкаво просимо до New Life',o1d:'Три розділи: звички, спорт і відмова від шкідливого. У кожному своє кільце, яке з червоного стає зеленим у міру виконання.',
+o2t:'Щоденні звички',o2d:'Додай звичку й натискай на день, щоб відмітити виконання. Можна відмічати й минулі дні.',
+o3t:'Спорт по тижнях',o3d:'Постав ціль, наприклад «зал 3 рази на тиждень», і відмічай тренування. У понеділок рахунок починається заново.',
+o4t:'Кидаю шкідливе',o4d:'Лічильник показує, скільки ти тримаєшся і скільки грошей заощадив. Зрив скидає лічильник, але рекорд залишається.',
+o5t:'Усе під рукою',o5d:'Перемикайся між розділами в нижньому меню. У профілі можна змінити мову й знову відкрити цю інструкцію.',
+d:{one:'день',few:'дні',many:'днів',other:'дня'},x:{one:'раз',few:'рази',many:'разів',other:'разу'}},
+
+de:{tag:'Kleine Gewohnheiten, die zu großen Veränderungen führen.',reg:'Registrieren',log:'Anmelden',nm:'Name',em:'E-Mail',pw:'Passwort (mind. 6 Zeichen)',npw:'Neues Passwort (mind. 6 Zeichen)',create:'Konto erstellen',enter:'Anmelden',savepw:'Neues Passwort speichern',forgot:'Passwort vergessen?',back:'Zurück',demo:'Demoversion: Konten und Daten werden nur in diesem Browser gespeichert.',lang:'Sprache',
+eEm:'Bitte gib eine gültige E-Mail ein',ePw:'Das Passwort muss mindestens 6 Zeichen haben',eNm:'Bitte gib deinen Namen ein',eEx:'Diese E-Mail ist bereits registriert. Melde dich an oder setze dein Passwort zurück.',eNf:'Kein Konto mit dieser E-Mail gefunden',eWr:'Falsche E-Mail oder falsches Passwort',
+tH:'Gewohnheiten',tS:'Sport',tQ:'Aufhören',tP:'Profil',today:'Heute',dToday:'heute erledigt',best:'beste Serie (Tage)',w7:'letzte 7 Tage',
+hPh:'Neue Gewohnheit, z. B. „20 Minuten lesen“',add:'Hinzufügen',hEmpty:'Noch keine Gewohnheiten. Fang mit einer an:',hP:['2 l Wasser trinken','20 Minuten lesen','Morgengymnastik','Kein Handy bis 10:00','Spaziergang'],
+streak:'Serie',noStreak:'starte eine Serie',del:'Löschen',deleted:'Gelöscht: {x}',undo:'Rückgängig',
+sT:'Sport: Wochenziele',sSub:'Lege fest, wie oft pro Woche du trainieren willst, und hake deine Trainings ab. Die Woche beginnt am Montag.',sName:'Sportart oder Aktivität',sPh:'z. B. Fitnessstudio',perW:'Mal pro Woche',addG:'Ziel hinzufügen',
+sP:['Fitnessstudio','Laufen','Fußball','Schwimmen','Yoga','Radfahren','Boxen','Tennis','Basketball','Dehnen'],
+thisW:'diese Woche',left:'übrig',gDone:'Ziel erreicht',wRow:'Wochen in Folge',total:'Trainings insgesamt',sRing:'der Wochenziele erledigt',gMet:'Ziele erreicht',wWeek:'Trainings diese Woche',sEmpty:'Füge dein erstes Ziel hinzu, z. B. 3-mal pro Woche ins Fitnessstudio.',
+qT:'Aufhören',qSub:'Zeit ohne schlechte Gewohnheit. Ein Rückfall ist kein Scheitern, sondern ein neuer Versuch: Dein Rekord bleibt erhalten.',qWhat:'Womit hörst du auf?',qPh:'z. B. Rauchen',cost:'Ausgaben pro Tag, € (optional)',since:'Startdatum',startC:'Zählen starten',
+qP:['Rauchen','Alkohol','Masturbation und Pornos','Süßigkeiten','Social Media','Glücksspiel'],
+goal:'Ziel',record:'Rekord',rel:'Rückfälle',saved:'Gespart',year:'Pro Jahr',relBtn:'Rückfall',resetQ:'Zähler zurücksetzen?',yes:'Ja, Rückfall',cancel:'Abbrechen',restart:'Neustart. Dein Rekord: {n}. Du kannst ihn schlagen!',
+warn:'Bei starker Alkoholabhängigkeit kann ein abrupter Entzug gefährlich sein. Sprich vorher mit einer Ärztin oder einem Arzt.',qRing:'durchschnittlicher Weg zum nächsten Ziel',money:'insgesamt gespart',qEmpty:'Wähle eine Gewohnheit, die du loswerden willst.',h:'Std.',m:'Min.',
+pT:'Profil',guide:'Anleitung anzeigen',close:'Schließen',next:'Weiter',go:'Los geht’s',
+o1t:'Willkommen bei New Life',o1d:'Drei Bereiche: Gewohnheiten, Sport und Aufhören. Jeder hat seinen eigenen Ring, der mit deinem Fortschritt von Rot zu Grün wechselt.',
+o2t:'Tägliche Gewohnheiten',o2d:'Füge eine Gewohnheit hinzu und tippe auf einen Tag, um ihn abzuhaken. Auch vergangene Tage lassen sich markieren.',
+o3t:'Sport pro Woche',o3d:'Setze ein Ziel wie „3-mal pro Woche Fitnessstudio“ und hake deine Trainings ab. Jeden Montag beginnt die Zählung neu.',
+o4t:'Schlechte Gewohnheiten aufgeben',o4d:'Der Zähler zeigt, wie lange du durchhältst und wie viel Geld du gespart hast. Ein Rückfall setzt den Zähler zurück, dein Rekord bleibt.',
+o5t:'Alles griffbereit',o5d:'Wechsle die Bereiche im unteren Menü. Im Profil kannst du die Sprache ändern und diese Anleitung erneut öffnen.',
+d:{one:'Tag',other:'Tage'},x:{one:'Mal',other:'Mal'}},
+
+fr:{tag:'De petites habitudes qui mènent à de grands changements.',reg:'Inscription',log:'Connexion',nm:'Nom',em:'E-mail',pw:'Mot de passe (6 caractères min.)',npw:'Nouveau mot de passe (6 caractères min.)',create:'Créer un compte',enter:'Se connecter',savepw:'Enregistrer le mot de passe',forgot:'Mot de passe oublié ?',back:'Retour',demo:'Version démo : les comptes et les données sont stockés uniquement dans ce navigateur.',lang:'Langue',
+eEm:'Saisis une adresse e-mail valide',ePw:'Le mot de passe doit contenir au moins 6 caractères',eNm:'Saisis ton nom',eEx:'Cet e-mail est déjà inscrit. Connecte-toi ou réinitialise ton mot de passe.',eNf:'Aucun compte avec cet e-mail',eWr:'E-mail ou mot de passe incorrect',
+tH:'Habitudes',tS:'Sport',tQ:'Arrêter',tP:'Profil',today:'Aujourd’hui',dToday:'fait aujourd’hui',best:'meilleure série (jours)',w7:'7 derniers jours',
+hPh:'Nouvelle habitude, ex. « Lire 20 minutes »',add:'Ajouter',hEmpty:'Pas encore d’habitudes. Commence par une :',hP:['Boire 2 L d’eau','Lire 20 minutes','Gym du matin','Pas de téléphone avant 10 h','Marcher'],
+streak:'série',noStreak:'commence une série',del:'Supprimer',deleted:'Supprimé : {x}',undo:'Annuler',
+sT:'Sport : objectifs de la semaine',sSub:'Choisis combien de fois par semaine tu veux t’entraîner et coche tes séances. La semaine commence le lundi.',sName:'Sport ou activité',sPh:'ex. Salle de sport',perW:'Fois par semaine',addG:'Ajouter un objectif',
+sP:['Salle de sport','Course à pied','Football','Natation','Yoga','Vélo','Boxe','Tennis','Basket','Étirements'],
+thisW:'cette semaine',left:'restant',gDone:'objectif atteint',wRow:'Semaines d’affilée',total:'Séances au total',sRing:'des objectifs de la semaine',gMet:'objectifs atteints',wWeek:'séances cette semaine',sEmpty:'Ajoute ton premier objectif, par exemple la salle 3 fois par semaine.',
+qT:'Arrêter',qSub:'Le temps passé sans mauvaise habitude. Une rechute n’est pas un échec mais un nouvel essai : ton record est conservé.',qWhat:'Qu’arrêtes-tu ?',qPh:'ex. Tabac',cost:'Dépense par jour, € (facultatif)',since:'Date de début',startC:'Lancer le compteur',
+qP:['Tabac','Alcool','Masturbation et porno','Sucreries','Réseaux sociaux','Jeux d’argent'],
+goal:'Objectif',record:'Record',rel:'Rechutes',saved:'Économisé',year:'Par an',relBtn:'J’ai rechuté',resetQ:'Remettre le compteur à zéro ?',yes:'Oui, j’ai rechuté',cancel:'Annuler',restart:'On recommence. Ton record : {n}. Tu peux le battre !',
+warn:'En cas de forte dépendance à l’alcool, un arrêt brutal peut être dangereux. Parles-en d’abord à un médecin.',qRing:'progression moyenne vers le prochain objectif',money:'économisés au total',qEmpty:'Choisis une habitude dont tu veux te débarrasser.',h:'h',m:'min',
+pT:'Profil',guide:'Afficher le guide',close:'Fermer',next:'Suivant',go:'Commencer',
+o1t:'Bienvenue sur New Life',o1d:'Trois sections : habitudes, sport et arrêt des mauvaises habitudes. Chacune a son anneau, qui passe du rouge au vert à mesure que tu progresses.',
+o2t:'Habitudes quotidiennes',o2d:'Ajoute une habitude et touche un jour pour le cocher. Tu peux aussi cocher les jours passés.',
+o3t:'Le sport à la semaine',o3d:'Fixe un objectif comme « salle 3 fois par semaine » et coche tes séances. Le compteur repart à zéro chaque lundi.',
+o4t:'Arrêter les mauvaises habitudes',o4d:'Le compteur montre depuis combien de temps tu tiens et combien d’argent tu as économisé. Une rechute remet le compteur à zéro, mais ton record reste.',
+o5t:'Tout à portée de main',o5d:'Change de section dans le menu du bas. Dans ton profil, tu peux changer de langue et rouvrir ce guide.',
+d:{one:'jour',many:'jours',other:'jours'},x:{one:'fois',many:'fois',other:'fois'}},
+
+es:{tag:'Pequeños hábitos que suman grandes cambios.',reg:'Registrarse',log:'Iniciar sesión',nm:'Nombre',em:'Correo electrónico',pw:'Contraseña (mín. 6 caracteres)',npw:'Nueva contraseña (mín. 6 caracteres)',create:'Crear cuenta',enter:'Entrar',savepw:'Guardar nueva contraseña',forgot:'¿Olvidaste la contraseña?',back:'Volver',demo:'Versión demo: las cuentas y los datos se guardan solo en este navegador.',lang:'Idioma',
+eEm:'Introduce un correo válido',ePw:'La contraseña debe tener al menos 6 caracteres',eNm:'Introduce tu nombre',eEx:'Este correo ya está registrado. Inicia sesión o restablece la contraseña.',eNf:'No hay ninguna cuenta con este correo',eWr:'Correo o contraseña incorrectos',
+tH:'Hábitos',tS:'Deporte',tQ:'Dejar',tP:'Perfil',today:'Hoy',dToday:'hecho hoy',best:'mejor racha (días)',w7:'últimos 7 días',
+hPh:'Nuevo hábito, p. ej. «Leer 20 minutos»',add:'Añadir',hEmpty:'Aún no hay hábitos. Empieza con uno:',hP:['Beber 2 L de agua','Leer 20 minutos','Ejercicio matutino','Sin móvil hasta las 10:00','Caminar'],
+streak:'racha',noStreak:'empieza una racha',del:'Eliminar',deleted:'Eliminado: {x}',undo:'Deshacer',
+sT:'Deporte: objetivos semanales',sSub:'Elige cuántas veces por semana quieres entrenar y marca tus entrenamientos. La semana empieza el lunes.',sName:'Deporte o actividad',sPh:'p. ej. Gimnasio',perW:'Veces por semana',addG:'Añadir objetivo',
+sP:['Gimnasio','Correr','Fútbol','Natación','Yoga','Ciclismo','Boxeo','Tenis','Baloncesto','Estiramientos'],
+thisW:'esta semana',left:'restantes',gDone:'objetivo cumplido',wRow:'Semanas seguidas',total:'Entrenamientos en total',sRing:'de los objetivos semanales',gMet:'objetivos cumplidos',wWeek:'entrenamientos esta semana',sEmpty:'Añade tu primer objetivo, por ejemplo gimnasio 3 veces por semana.',
+qT:'Dejar',qSub:'Tiempo sin un mal hábito. Una recaída no es un fracaso, sino un nuevo intento: tu récord se guarda.',qWhat:'¿Qué vas a dejar?',qPh:'p. ej. Tabaco',cost:'Gasto diario, € (opcional)',since:'Fecha de inicio',startC:'Empezar a contar',
+qP:['Tabaco','Alcohol','Masturbación y porno','Dulces','Redes sociales','Juegos de azar'],
+goal:'Meta',record:'Récord',rel:'Recaídas',saved:'Ahorrado',year:'Al año',relBtn:'He recaído',resetQ:'¿Reiniciar el contador?',yes:'Sí, he recaído',cancel:'Cancelar',restart:'Volvemos a empezar. Tu récord: {n}. ¡Puedes superarlo!',
+warn:'Si tienes una fuerte dependencia del alcohol, dejarlo de golpe puede ser peligroso. Consulta antes con un médico.',qRing:'progreso medio hacia la próxima meta',money:'ahorrado en total',qEmpty:'Elige un hábito del que quieras librarte.',h:'h',m:'min',
+pT:'Perfil',guide:'Ver la guía',close:'Cerrar',next:'Siguiente',go:'Empezar',
+o1t:'Bienvenido a New Life',o1d:'Tres secciones: hábitos, deporte y dejar malos hábitos. Cada una tiene su anillo, que pasa de rojo a verde a medida que avanzas.',
+o2t:'Hábitos diarios',o2d:'Añade un hábito y toca un día para marcarlo como hecho. También puedes marcar días pasados.',
+o3t:'Deporte por semanas',o3d:'Fija un objetivo como «gimnasio 3 veces por semana» y marca tus entrenamientos. El recuento se reinicia cada lunes.',
+o4t:'Dejar malos hábitos',o4d:'El contador muestra cuánto tiempo llevas aguantando y cuánto dinero has ahorrado. Una recaída reinicia el contador, pero tu récord se queda.',
+o5t:'Todo a mano',o5d:'Cambia de sección en el menú inferior. En tu perfil puedes cambiar el idioma y volver a abrir esta guía.',
+d:{one:'día',many:'días',other:'días'},x:{one:'vez',many:'veces',other:'veces'}},
+
+it:{tag:'Piccole abitudini che diventano grandi cambiamenti.',reg:'Registrati',log:'Accedi',nm:'Nome',em:'Email',pw:'Password (min. 6 caratteri)',npw:'Nuova password (min. 6 caratteri)',create:'Crea account',enter:'Accedi',savepw:'Salva nuova password',forgot:'Password dimenticata?',back:'Indietro',demo:'Versione demo: account e dati sono salvati solo in questo browser.',lang:'Lingua',
+eEm:'Inserisci un’email valida',ePw:'La password deve avere almeno 6 caratteri',eNm:'Inserisci il tuo nome',eEx:'Questa email è già registrata. Accedi o reimposta la password.',eNf:'Nessun account con questa email',eWr:'Email o password errate',
+tH:'Abitudini',tS:'Sport',tQ:'Smettere',tP:'Profilo',today:'Oggi',dToday:'fatte oggi',best:'serie migliore (giorni)',w7:'ultimi 7 giorni',
+hPh:'Nuova abitudine, es. «Leggere 20 minuti»',add:'Aggiungi',hEmpty:'Ancora nessuna abitudine. Inizia con una:',hP:['Bere 2 L d’acqua','Leggere 20 minuti','Ginnastica mattutina','Niente telefono fino alle 10:00','Passeggiata'],
+streak:'serie',noStreak:'inizia una serie',del:'Elimina',deleted:'Eliminato: {x}',undo:'Annulla',
+sT:'Sport: obiettivi settimanali',sSub:'Scegli quante volte a settimana vuoi allenarti e segna i tuoi allenamenti. La settimana inizia il lunedì.',sName:'Sport o attività',sPh:'es. Palestra',perW:'Volte a settimana',addG:'Aggiungi obiettivo',
+sP:['Palestra','Corsa','Calcio','Nuoto','Yoga','Ciclismo','Boxe','Tennis','Basket','Stretching'],
+thisW:'questa settimana',left:'mancanti',gDone:'obiettivo raggiunto',wRow:'Settimane di fila',total:'Allenamenti totali',sRing:'degli obiettivi settimanali',gMet:'obiettivi raggiunti',wWeek:'allenamenti questa settimana',sEmpty:'Aggiungi il tuo primo obiettivo, ad esempio palestra 3 volte a settimana.',
+qT:'Smettere',qSub:'Il tempo senza una cattiva abitudine. Una ricaduta non è un fallimento, ma un nuovo tentativo: il tuo record resta.',qWhat:'Cosa vuoi smettere?',qPh:'es. Fumo',cost:'Spesa al giorno, € (facoltativo)',since:'Data di inizio',startC:'Avvia il contatore',
+qP:['Fumo','Alcol','Masturbazione e porno','Dolci','Social','Gioco d’azzardo'],
+goal:'Obiettivo',record:'Record',rel:'Ricadute',saved:'Risparmiato',year:'All’anno',relBtn:'Ho avuto una ricaduta',resetQ:'Azzerare il contatore?',yes:'Sì, ricaduta',cancel:'Annulla',restart:'Si ricomincia. Il tuo record: {n}. Puoi batterlo!',
+warn:'In caso di forte dipendenza dall’alcol, smettere di colpo può essere pericoloso. Parlane prima con un medico.',qRing:'progresso medio verso il prossimo obiettivo',money:'risparmiati in totale',qEmpty:'Scegli un’abitudine di cui vuoi liberarti.',h:'h',m:'min',
+pT:'Profilo',guide:'Mostra la guida',close:'Chiudi',next:'Avanti',go:'Inizia',
+o1t:'Benvenuto in New Life',o1d:'Tre sezioni: abitudini, sport e smettere con le cattive abitudini. Ognuna ha il suo anello, che passa dal rosso al verde man mano che avanzi.',
+o2t:'Abitudini quotidiane',o2d:'Aggiungi un’abitudine e tocca un giorno per segnarla come fatta. Puoi segnare anche i giorni passati.',
+o3t:'Sport a settimana',o3d:'Imposta un obiettivo come «palestra 3 volte a settimana» e segna gli allenamenti. Il conteggio riparte ogni lunedì.',
+o4t:'Smettere con le cattive abitudini',o4d:'Il contatore mostra da quanto tempo resisti e quanti soldi hai risparmiato. Una ricaduta azzera il contatore, ma il record resta.',
+o5t:'Tutto a portata di mano',o5d:'Cambia sezione dal menu in basso. Nel profilo puoi cambiare lingua e riaprire questa guida.',
+d:{one:'giorno',many:'giorni',other:'giorni'},x:{one:'volta',many:'volte',other:'volte'}},
+
+pt:{tag:'Pequenos hábitos que se tornam grandes mudanças.',reg:'Registar',log:'Entrar',nm:'Nome',em:'E-mail',pw:'Palavra-passe (mín. 6 caracteres)',npw:'Nova palavra-passe (mín. 6 caracteres)',create:'Criar conta',enter:'Entrar',savepw:'Guardar nova palavra-passe',forgot:'Esqueceu-se da palavra-passe?',back:'Voltar',demo:'Versão demo: as contas e os dados são guardados apenas neste navegador.',lang:'Idioma',
+eEm:'Introduza um e-mail válido',ePw:'A palavra-passe deve ter pelo menos 6 caracteres',eNm:'Introduza o seu nome',eEx:'Este e-mail já está registado. Entre ou redefina a palavra-passe.',eNf:'Não existe nenhuma conta com este e-mail',eWr:'E-mail ou palavra-passe incorretos',
+tH:'Hábitos',tS:'Desporto',tQ:'Deixar',tP:'Perfil',today:'Hoje',dToday:'feito hoje',best:'melhor sequência (dias)',w7:'últimos 7 dias',
+hPh:'Novo hábito, ex. «Ler 20 minutos»',add:'Adicionar',hEmpty:'Ainda sem hábitos. Comece com um:',hP:['Beber 2 L de água','Ler 20 minutos','Ginástica matinal','Sem telemóvel até às 10:00','Caminhada'],
+streak:'sequência',noStreak:'comece uma sequência',del:'Eliminar',deleted:'Eliminado: {x}',undo:'Anular',
+sT:'Desporto: metas semanais',sSub:'Defina quantas vezes por semana quer treinar e marque os treinos. A semana começa à segunda-feira.',sName:'Desporto ou atividade',sPh:'ex. Ginásio',perW:'Vezes por semana',addG:'Adicionar meta',
+sP:['Ginásio','Corrida','Futebol','Natação','Ioga','Ciclismo','Boxe','Ténis','Basquetebol','Alongamentos'],
+thisW:'esta semana',left:'em falta',gDone:'meta cumprida',wRow:'Semanas seguidas',total:'Total de treinos',sRing:'das metas semanais',gMet:'metas cumpridas',wWeek:'treinos esta semana',sEmpty:'Adicione a primeira meta, por exemplo ginásio 3 vezes por semana.',
+qT:'Deixar',qSub:'Tempo sem um mau hábito. Uma recaída não é um fracasso, é uma nova tentativa: o seu recorde fica guardado.',qWhat:'O que vai deixar?',qPh:'ex. Tabaco',cost:'Gasto por dia, € (opcional)',since:'Data de início',startC:'Começar a contar',
+qP:['Tabaco','Álcool','Masturbação e pornografia','Doces','Redes sociais','Jogos de azar'],
+goal:'Meta',record:'Recorde',rel:'Recaídas',saved:'Poupado',year:'Por ano',relBtn:'Tive uma recaída',resetQ:'Repor o contador?',yes:'Sim, tive uma recaída',cancel:'Cancelar',restart:'Recomeçar. O seu recorde: {n}. Consegue batê-lo!',
+warn:'Com uma forte dependência do álcool, parar de repente pode ser perigoso. Fale primeiro com um médico.',qRing:'progresso médio até à próxima meta',money:'poupado no total',qEmpty:'Escolha um hábito de que se quer livrar.',h:'h',m:'min',
+pT:'Perfil',guide:'Mostrar o guia',close:'Fechar',next:'Seguinte',go:'Começar',
+o1t:'Bem-vindo ao New Life',o1d:'Três secções: hábitos, desporto e deixar maus hábitos. Cada uma tem o seu anel, que passa de vermelho a verde à medida que avança.',
+o2t:'Hábitos diários',o2d:'Adicione um hábito e toque num dia para o marcar como feito. Também pode marcar dias passados.',
+o3t:'Desporto por semana',o3d:'Defina uma meta como «ginásio 3 vezes por semana» e marque os treinos. A contagem recomeça todas as segundas-feiras.',
+o4t:'Deixar maus hábitos',o4d:'O contador mostra há quanto tempo aguenta e quanto dinheiro poupou. Uma recaída repõe o contador, mas o recorde fica.',
+o5t:'Tudo à mão',o5d:'Mude de secção no menu inferior. No perfil pode mudar o idioma e voltar a abrir este guia.',
+d:{one:'dia',many:'dias',other:'dias'},x:{one:'vez',many:'vezes',other:'vezes'}},
+
+pl:{tag:'Małe nawyki, które składają się na wielkie zmiany.',reg:'Rejestracja',log:'Logowanie',nm:'Imię',em:'E-mail',pw:'Hasło (min. 6 znaków)',npw:'Nowe hasło (min. 6 znaków)',create:'Utwórz konto',enter:'Zaloguj się',savepw:'Zapisz nowe hasło',forgot:'Nie pamiętasz hasła?',back:'Wstecz',demo:'Wersja demo: konta i dane są przechowywane tylko w tej przeglądarce.',lang:'Język',
+eEm:'Podaj poprawny adres e-mail',ePw:'Hasło musi mieć co najmniej 6 znaków',eNm:'Podaj swoje imię',eEx:'Ten e-mail jest już zarejestrowany. Zaloguj się lub zresetuj hasło.',eNf:'Nie znaleziono konta z tym e-mailem',eWr:'Nieprawidłowy e-mail lub hasło',
+tH:'Nawyki',tS:'Sport',tQ:'Rzucam',tP:'Profil',today:'Dzisiaj',dToday:'wykonano dzisiaj',best:'najdłuższa seria (dni)',w7:'ostatnie 7 dni',
+hPh:'Nowy nawyk, np. „Czytać 20 minut”',add:'Dodaj',hEmpty:'Nie masz jeszcze nawyków. Zacznij od jednego:',hP:['Wypić 2 l wody','Czytać 20 minut','Poranna gimnastyka','Bez telefonu do 10:00','Spacer'],
+streak:'seria',noStreak:'zacznij serię',del:'Usuń',deleted:'Usunięto: {x}',undo:'Cofnij',
+sT:'Sport: cele tygodniowe',sSub:'Ustal, ile razy w tygodniu chcesz trenować, i zaznaczaj treningi. Tydzień zaczyna się w poniedziałek.',sName:'Sport lub aktywność',sPh:'np. Siłownia',perW:'Razy w tygodniu',addG:'Dodaj cel',
+sP:['Siłownia','Bieganie','Piłka nożna','Pływanie','Joga','Rower','Boks','Tenis','Koszykówka','Rozciąganie'],
+thisW:'w tym tygodniu',left:'zostało',gDone:'cel osiągnięty',wRow:'Tygodnie z rzędu',total:'Wszystkie treningi',sRing:'celów tygodniowych',gMet:'cele osiągnięte',wWeek:'treningi w tym tygodniu',sEmpty:'Dodaj pierwszy cel, np. siłownia 3 razy w tygodniu.',
+qT:'Rzucam',qSub:'Czas bez złego nawyku. Wpadka to nie porażka, tylko nowa próba: Twój rekord zostaje.',qWhat:'Co rzucasz?',qPh:'np. Palenie',cost:'Wydatki dziennie, € (opcjonalnie)',since:'Data rozpoczęcia',startC:'Zacznij odliczanie',
+qP:['Palenie','Alkohol','Masturbacja i porno','Słodycze','Media społecznościowe','Hazard'],
+goal:'Cel',record:'Rekord',rel:'Wpadki',saved:'Zaoszczędzono',year:'Rocznie',relBtn:'Była wpadka',resetQ:'Wyzerować licznik?',yes:'Tak, była wpadka',cancel:'Anuluj',restart:'Zaczynamy od nowa. Twój rekord: {n}. Dasz radę go pobić!',
+warn:'Przy silnym uzależnieniu od alkoholu nagłe odstawienie może być niebezpieczne. Najpierw porozmawiaj z lekarzem.',qRing:'średni postęp do następnego celu',money:'zaoszczędzono łącznie',qEmpty:'Wybierz nawyk, którego chcesz się pozbyć.',h:'godz.',m:'min',
+pT:'Profil',guide:'Pokaż instrukcję',close:'Zamknij',next:'Dalej',go:'Zaczynamy',
+o1t:'Witaj w New Life',o1d:'Trzy sekcje: nawyki, sport i rzucanie złych nawyków. Każda ma własny pierścień, który w miarę postępów zmienia kolor z czerwonego na zielony.',
+o2t:'Codzienne nawyki',o2d:'Dodaj nawyk i dotknij dnia, aby oznaczyć go jako wykonany. Możesz też oznaczać minione dni.',
+o3t:'Sport tygodniowo',o3d:'Ustaw cel, np. „siłownia 3 razy w tygodniu”, i zaznaczaj treningi. W każdy poniedziałek licznik startuje od nowa.',
+o4t:'Rzucanie złych nawyków',o4d:'Licznik pokazuje, jak długo się trzymasz i ile pieniędzy udało się zaoszczędzić. Wpadka zeruje licznik, ale rekord zostaje.',
+o5t:'Wszystko pod ręką',o5d:'Przełączaj sekcje w dolnym menu. W profilu możesz zmienić język i ponownie otworzyć tę instrukcję.',
+d:{one:'dzień',few:'dni',many:'dni',other:'dnia'},x:{one:'raz',few:'razy',many:'razy',other:'razy'}},
+
+nl:{tag:'Kleine gewoonten die samen grote veranderingen worden.',reg:'Registreren',log:'Inloggen',nm:'Naam',em:'E-mail',pw:'Wachtwoord (min. 6 tekens)',npw:'Nieuw wachtwoord (min. 6 tekens)',create:'Account aanmaken',enter:'Inloggen',savepw:'Nieuw wachtwoord opslaan',forgot:'Wachtwoord vergeten?',back:'Terug',demo:'Demoversie: accounts en gegevens worden alleen in deze browser opgeslagen.',lang:'Taal',
+eEm:'Vul een geldig e-mailadres in',ePw:'Het wachtwoord moet minstens 6 tekens hebben',eNm:'Vul je naam in',eEx:'Dit e-mailadres is al geregistreerd. Log in of stel je wachtwoord opnieuw in.',eNf:'Geen account met dit e-mailadres',eWr:'Onjuist e-mailadres of wachtwoord',
+tH:'Gewoonten',tS:'Sport',tQ:'Stoppen',tP:'Profiel',today:'Vandaag',dToday:'vandaag gedaan',best:'langste reeks (dagen)',w7:'afgelopen 7 dagen',
+hPh:'Nieuwe gewoonte, bijv. ‘20 minuten lezen’',add:'Toevoegen',hEmpty:'Nog geen gewoonten. Begin met één:',hP:['2 liter water drinken','20 minuten lezen','Ochtendgymnastiek','Geen telefoon tot 10:00','Wandelen'],
+streak:'reeks',noStreak:'start een reeks',del:'Verwijderen',deleted:'Verwijderd: {x}',undo:'Ongedaan maken',
+sT:'Sport: weekdoelen',sSub:'Kies hoe vaak per week je wilt trainen en vink je trainingen af. De week begint op maandag.',sName:'Sport of activiteit',sPh:'bijv. Sportschool',perW:'Keer per week',addG:'Doel toevoegen',
+sP:['Sportschool','Hardlopen','Voetbal','Zwemmen','Yoga','Fietsen','Boksen','Tennis','Basketbal','Stretchen'],
+thisW:'deze week',left:'te gaan',gDone:'doel bereikt',wRow:'Weken op rij',total:'Trainingen totaal',sRing:'van de weekdoelen',gMet:'doelen bereikt',wWeek:'trainingen deze week',sEmpty:'Voeg je eerste doel toe, bijvoorbeeld 3 keer per week naar de sportschool.',
+qT:'Stoppen',qSub:'Tijd zonder slechte gewoonte. Een terugval is geen mislukking maar een nieuwe poging: je record blijft staan.',qWhat:'Waar stop je mee?',qPh:'bijv. Roken',cost:'Uitgaven per dag, € (optioneel)',since:'Startdatum',startC:'Begin met tellen',
+qP:['Roken','Alcohol','Masturbatie en porno','Snoep','Sociale media','Gokken'],
+goal:'Doel',record:'Record',rel:'Terugvallen',saved:'Bespaard',year:'Per jaar',relBtn:'Terugval',resetQ:'Teller resetten?',yes:'Ja, terugval',cancel:'Annuleren',restart:'Opnieuw beginnen. Je record: {n}. Je kunt het verbreken!',
+warn:'Bij een sterke alcoholverslaving kan abrupt stoppen gevaarlijk zijn. Overleg eerst met een arts.',qRing:'gemiddelde voortgang naar het volgende doel',money:'in totaal bespaard',qEmpty:'Kies een gewoonte waar je vanaf wilt.',h:'u',m:'min',
+pT:'Profiel',guide:'Uitleg tonen',close:'Sluiten',next:'Volgende',go:'Aan de slag',
+o1t:'Welkom bij New Life',o1d:'Drie onderdelen: gewoonten, sport en stoppen met slechte gewoonten. Elk heeft een eigen ring die van rood naar groen kleurt naarmate je vordert.',
+o2t:'Dagelijkse gewoonten',o2d:'Voeg een gewoonte toe en tik op een dag om die af te vinken. Ook eerdere dagen kun je afvinken.',
+o3t:'Sport per week',o3d:'Stel een doel in, zoals ‘3 keer per week sportschool’, en vink je trainingen af. Elke maandag begint de telling opnieuw.',
+o4t:'Stoppen met slechte gewoonten',o4d:'De teller laat zien hoe lang je het volhoudt en hoeveel geld je hebt bespaard. Een terugval zet de teller op nul, maar je record blijft.',
+o5t:'Alles bij de hand',o5d:'Wissel van onderdeel via het menu onderaan. In je profiel kun je de taal wijzigen en deze uitleg opnieuw openen.',
+d:{one:'dag',other:'dagen'},x:{one:'keer',other:'keer'}},
+
+cs:{tag:'Malé návyky, které vedou k velkým změnám.',reg:'Registrace',log:'Přihlášení',nm:'Jméno',em:'E-mail',pw:'Heslo (min. 6 znaků)',npw:'Nové heslo (min. 6 znaků)',create:'Vytvořit účet',enter:'Přihlásit se',savepw:'Uložit nové heslo',forgot:'Zapomněli jste heslo?',back:'Zpět',demo:'Demoverze: účty a data se ukládají pouze v tomto prohlížeči.',lang:'Jazyk',
+eEm:'Zadejte platný e-mail',ePw:'Heslo musí mít alespoň 6 znaků',eNm:'Zadejte své jméno',eEx:'Tento e-mail je už zaregistrovaný. Přihlaste se nebo obnovte heslo.',eNf:'Účet s tímto e-mailem neexistuje',eWr:'Nesprávný e-mail nebo heslo',
+tH:'Návyky',tS:'Sport',tQ:'Přestávám',tP:'Profil',today:'Dnes',dToday:'splněno dnes',best:'nejdelší série (dny)',w7:'posledních 7 dní',
+hPh:'Nový návyk, např. „Číst 20 minut“',add:'Přidat',hEmpty:'Zatím žádné návyky. Začni jedním:',hP:['Vypít 2 l vody','Číst 20 minut','Ranní cvičení','Bez telefonu do 10:00','Procházka'],
+streak:'série',noStreak:'začni sérii',del:'Smazat',deleted:'Smazáno: {x}',undo:'Vrátit',
+sT:'Sport: týdenní cíle',sSub:'Nastav, kolikrát týdně chceš trénovat, a odškrtávej tréninky. Týden začíná v pondělí.',sName:'Sport nebo aktivita',sPh:'např. Posilovna',perW:'Kolikrát týdně',addG:'Přidat cíl',
+sP:['Posilovna','Běh','Fotbal','Plavání','Jóga','Kolo','Box','Tenis','Basketbal','Protahování'],
+thisW:'tento týden',left:'zbývá',gDone:'cíl splněn',wRow:'Týdnů v řadě',total:'Celkem tréninků',sRing:'týdenních cílů',gMet:'splněné cíle',wWeek:'tréninků tento týden',sEmpty:'Přidej první cíl, třeba posilovnu 3krát týdně.',
+qT:'Přestávám',qSub:'Čas bez zlozvyku. Selhání není prohra, ale nový pokus: tvůj rekord zůstává.',qWhat:'S čím přestáváš?',qPh:'např. Kouření',cost:'Útrata za den, € (nepovinné)',since:'Datum začátku',startC:'Začít počítat',
+qP:['Kouření','Alkohol','Masturbace a porno','Sladkosti','Sociální sítě','Hazard'],
+goal:'Cíl',record:'Rekord',rel:'Selhání',saved:'Ušetřeno',year:'Za rok',relBtn:'Došlo k selhání',resetQ:'Vynulovat počítadlo?',yes:'Ano, selhání',cancel:'Zrušit',restart:'Začínáme znovu. Tvůj rekord: {n}. Zvládneš ho překonat!',
+warn:'Při silné závislosti na alkoholu může být náhlé přerušení nebezpečné. Nejdřív se poraď s lékařem.',qRing:'průměrný postup k dalšímu cíli',money:'ušetřeno celkem',qEmpty:'Vyber zlozvyk, kterého se chceš zbavit.',h:'h',m:'min',
+pT:'Profil',guide:'Zobrazit návod',close:'Zavřít',next:'Další',go:'Začít',
+o1t:'Vítej v New Life',o1d:'Tři sekce: návyky, sport a zbavování se zlozvyků. Každá má vlastní kruh, který se s pokrokem mění z červené na zelenou.',
+o2t:'Denní návyky',o2d:'Přidej návyk a klepnutím na den ho označ jako splněný. Označit můžeš i minulé dny.',
+o3t:'Sport po týdnech',o3d:'Nastav cíl, třeba „posilovna 3krát týdně“, a odškrtávej tréninky. Každé pondělí se počítání vynuluje.',
+o4t:'Konec zlozvykům',o4d:'Počítadlo ukazuje, jak dlouho vydržíš a kolik peněz jsi ušetřil. Selhání počítadlo vynuluje, ale rekord zůstane.',
+o5t:'Vše po ruce',o5d:'Mezi sekcemi přepínej v dolním menu. V profilu můžeš změnit jazyk a znovu otevřít tento návod.',
+d:{one:'den',few:'dny',many:'dne',other:'dní'},x:{one:'krát',few:'krát',many:'krát',other:'krát'}},
+
+sk:{tag:'Malé návyky, ktoré vedú k veľkým zmenám.',reg:'Registrácia',log:'Prihlásenie',nm:'Meno',em:'E-mail',pw:'Heslo (min. 6 znakov)',npw:'Nové heslo (min. 6 znakov)',create:'Vytvoriť účet',enter:'Prihlásiť sa',savepw:'Uložiť nové heslo',forgot:'Zabudli ste heslo?',back:'Späť',demo:'Demoverzia: účty a údaje sa ukladajú iba v tomto prehliadači.',lang:'Jazyk',
+eEm:'Zadajte platný e-mail',ePw:'Heslo musí mať aspoň 6 znakov',eNm:'Zadajte svoje meno',eEx:'Tento e-mail je už zaregistrovaný. Prihláste sa alebo obnovte heslo.',eNf:'Účet s týmto e-mailom neexistuje',eWr:'Nesprávny e-mail alebo heslo',
+tH:'Návyky',tS:'Šport',tQ:'Prestávam',tP:'Profil',today:'Dnes',dToday:'splnené dnes',best:'najdlhšia séria (dni)',w7:'posledných 7 dní',
+hPh:'Nový návyk, napr. „Čítať 20 minút“',add:'Pridať',hEmpty:'Zatiaľ žiadne návyky. Začni jedným:',hP:['Vypiť 2 l vody','Čítať 20 minút','Ranné cvičenie','Bez telefónu do 10:00','Prechádzka'],
+streak:'séria',noStreak:'začni sériu',del:'Odstrániť',deleted:'Odstránené: {x}',undo:'Vrátiť',
+sT:'Šport: týždenné ciele',sSub:'Nastav, koľkokrát týždenne chceš trénovať, a odškrtávaj tréningy. Týždeň začína v pondelok.',sName:'Šport alebo aktivita',sPh:'napr. Posilňovňa',perW:'Koľkokrát týždenne',addG:'Pridať cieľ',
+sP:['Posilňovňa','Beh','Futbal','Plávanie','Joga','Bicykel','Box','Tenis','Basketbal','Strečing'],
+thisW:'tento týždeň',left:'zostáva',gDone:'cieľ splnený',wRow:'Týždňov po sebe',total:'Spolu tréningov',sRing:'týždenných cieľov',gMet:'splnené ciele',wWeek:'tréningov tento týždeň',sEmpty:'Pridaj prvý cieľ, napríklad posilňovňu 3-krát týždenne.',
+qT:'Prestávam',qSub:'Čas bez zlozvyku. Zlyhanie nie je prehra, ale nový pokus: tvoj rekord zostáva.',qWhat:'S čím prestávaš?',qPh:'napr. Fajčenie',cost:'Útrata za deň, € (nepovinné)',since:'Dátum začiatku',startC:'Začať počítať',
+qP:['Fajčenie','Alkohol','Masturbácia a porno','Sladkosti','Sociálne siete','Hazard'],
+goal:'Cieľ',record:'Rekord',rel:'Zlyhania',saved:'Ušetrené',year:'Za rok',relBtn:'Prišlo zlyhanie',resetQ:'Vynulovať počítadlo?',yes:'Áno, zlyhanie',cancel:'Zrušiť',restart:'Začíname znova. Tvoj rekord: {n}. Zvládneš ho prekonať!',
+warn:'Pri silnej závislosti od alkoholu môže byť náhle prerušenie nebezpečné. Najprv sa poraď s lekárom.',qRing:'priemerný postup k ďalšiemu cieľu',money:'ušetrené spolu',qEmpty:'Vyber zlozvyk, ktorého sa chceš zbaviť.',h:'h',m:'min',
+pT:'Profil',guide:'Zobraziť návod',close:'Zavrieť',next:'Ďalej',go:'Začať',
+o1t:'Vitaj v New Life',o1d:'Tri sekcie: návyky, šport a zbavovanie sa zlozvykov. Každá má vlastný kruh, ktorý sa s pokrokom mení z červenej na zelenú.',
+o2t:'Denné návyky',o2d:'Pridaj návyk a ťuknutím na deň ho označ ako splnený. Označiť môžeš aj minulé dni.',
+o3t:'Šport po týždňoch',o3d:'Nastav cieľ, napríklad „posilňovňa 3-krát týždenne“, a odškrtávaj tréningy. Každý pondelok sa počítanie vynuluje.',
+o4t:'Koniec zlozvykom',o4d:'Počítadlo ukazuje, ako dlho vydržíš a koľko peňazí si ušetril. Zlyhanie počítadlo vynuluje, ale rekord zostane.',
+o5t:'Všetko po ruke',o5d:'Medzi sekciami prepínaj v dolnom menu. V profile môžeš zmeniť jazyk a znova otvoriť tento návod.',
+d:{one:'deň',few:'dni',many:'dňa',other:'dní'},x:{one:'krát',few:'krát',many:'krát',other:'krát'}},
+
+sl:{tag:'Majhne navade, ki prinesejo velike spremembe.',reg:'Registracija',log:'Prijava',nm:'Ime',em:'E-pošta',pw:'Geslo (vsaj 6 znakov)',npw:'Novo geslo (vsaj 6 znakov)',create:'Ustvari račun',enter:'Prijava',savepw:'Shrani novo geslo',forgot:'Ste pozabili geslo?',back:'Nazaj',demo:'Demo različica: računi in podatki so shranjeni samo v tem brskalniku.',lang:'Jezik',
+eEm:'Vnesite veljaven e-poštni naslov',ePw:'Geslo mora imeti vsaj 6 znakov',eNm:'Vnesite svoje ime',eEx:'Ta e-poštni naslov je že registriran. Prijavite se ali ponastavite geslo.',eNf:'Računa s tem e-poštnim naslovom ni',eWr:'Napačen e-poštni naslov ali geslo',
+tH:'Navade',tS:'Šport',tQ:'Opuščam',tP:'Profil',today:'Danes',dToday:'opravljeno danes',best:'najdaljši niz (dnevi)',w7:'zadnjih 7 dni',
+hPh:'Nova navada, npr. »Brati 20 minut«',add:'Dodaj',hEmpty:'Še ni navad. Začni z eno:',hP:['Popiti 2 l vode','Brati 20 minut','Jutranja telovadba','Brez telefona do 10:00','Sprehod'],
+streak:'niz',noStreak:'začni niz',del:'Izbriši',deleted:'Izbrisano: {x}',undo:'Razveljavi',
+sT:'Šport: tedenski cilji',sSub:'Določi, kolikokrat na teden želiš trenirati, in označuj treninge. Teden se začne v ponedeljek.',sName:'Šport ali dejavnost',sPh:'npr. Fitnes',perW:'Kolikokrat na teden',addG:'Dodaj cilj',
+sP:['Fitnes','Tek','Nogomet','Plavanje','Joga','Kolesarjenje','Boks','Tenis','Košarka','Raztezanje'],
+thisW:'ta teden',left:'preostalo',gDone:'cilj dosežen',wRow:'Zaporednih tednov',total:'Vseh treningov',sRing:'tedenskih ciljev',gMet:'doseženi cilji',wWeek:'treningov ta teden',sEmpty:'Dodaj prvi cilj, na primer fitnes 3-krat na teden.',
+qT:'Opuščam',qSub:'Čas brez slabe navade. Spodrsljaj ni poraz, ampak nov poskus: tvoj rekord ostane.',qWhat:'Kaj opuščaš?',qPh:'npr. Kajenje',cost:'Strošek na dan, € (neobvezno)',since:'Datum začetka',startC:'Začni štetje',
+qP:['Kajenje','Alkohol','Masturbacija in porno','Sladkarije','Družbena omrežja','Igre na srečo'],
+goal:'Cilj',record:'Rekord',rel:'Spodrsljaji',saved:'Prihranjeno',year:'Na leto',relBtn:'Spodrsljaj',resetQ:'Ponastavim števec?',yes:'Da, spodrsljaj',cancel:'Prekliči',restart:'Začenjamo znova. Tvoj rekord: {n}. Lahko ga premagaš!',
+warn:'Pri hudi odvisnosti od alkohola je lahko nenadna opustitev nevarna. Najprej se posvetuj z zdravnikom.',qRing:'povprečen napredek do naslednjega cilja',money:'skupaj prihranjeno',qEmpty:'Izberi navado, ki se je želiš znebiti.',h:'h',m:'min',
+pT:'Profil',guide:'Prikaži navodila',close:'Zapri',next:'Naprej',go:'Začni',
+o1t:'Dobrodošli v New Life',o1d:'Trije razdelki: navade, šport in opuščanje slabih navad. Vsak ima svoj krog, ki se z napredkom obarva od rdeče do zelene.',
+o2t:'Dnevne navade',o2d:'Dodaj navado in tapni dan, da ga označiš kot opravljenega. Označiš lahko tudi pretekle dni.',
+o3t:'Šport po tednih',o3d:'Nastavi cilj, na primer »fitnes 3-krat na teden«, in označuj treninge. Vsak ponedeljek se štetje začne znova.',
+o4t:'Opuščanje slabih navad',o4d:'Števec kaže, kako dolgo zdržiš in koliko denarja si prihranil. Spodrsljaj ponastavi števec, rekord pa ostane.',
+o5t:'Vse pri roki',o5d:'Med razdelki preklapljaj v spodnjem meniju. V profilu lahko spremeniš jezik in znova odpreš ta navodila.',
+d:{one:'dan',two:'dneva',few:'dnevi',other:'dni'},x:{one:'krat',two:'krat',few:'krat',other:'krat'}},
+
+hr:{tag:'Male navike koje vode do velikih promjena.',reg:'Registracija',log:'Prijava',nm:'Ime',em:'E-pošta',pw:'Lozinka (najmanje 6 znakova)',npw:'Nova lozinka (najmanje 6 znakova)',create:'Izradi račun',enter:'Prijavi se',savepw:'Spremi novu lozinku',forgot:'Zaboravili ste lozinku?',back:'Natrag',demo:'Demo verzija: računi i podaci spremaju se samo u ovom pregledniku.',lang:'Jezik',
+eEm:'Unesite ispravnu e-poštu',ePw:'Lozinka mora imati najmanje 6 znakova',eNm:'Unesite svoje ime',eEx:'Ova e-pošta već je registrirana. Prijavite se ili poništite lozinku.',eNf:'Ne postoji račun s ovom e-poštom',eWr:'Pogrešna e-pošta ili lozinka',
+tH:'Navike',tS:'Sport',tQ:'Prestajem',tP:'Profil',today:'Danas',dToday:'obavljeno danas',best:'najduži niz (dani)',w7:'zadnjih 7 dana',
+hPh:'Nova navika, npr. „Čitati 20 minuta”',add:'Dodaj',hEmpty:'Još nema navika. Počni s jednom:',hP:['Popiti 2 l vode','Čitati 20 minuta','Jutarnja tjelovježba','Bez mobitela do 10:00','Šetnja'],
+streak:'niz',noStreak:'započni niz',del:'Izbriši',deleted:'Izbrisano: {x}',undo:'Poništi',
+sT:'Sport: tjedni ciljevi',sSub:'Odredi koliko puta tjedno želiš trenirati i označavaj treninge. Tjedan počinje u ponedjeljak.',sName:'Sport ili aktivnost',sPh:'npr. Teretana',perW:'Puta tjedno',addG:'Dodaj cilj',
+sP:['Teretana','Trčanje','Nogomet','Plivanje','Joga','Biciklizam','Boks','Tenis','Košarka','Istezanje'],
+thisW:'ovaj tjedan',left:'preostalo',gDone:'cilj ostvaren',wRow:'Tjedana zaredom',total:'Ukupno treninga',sRing:'tjednih ciljeva',gMet:'ostvareni ciljevi',wWeek:'treninga ovaj tjedan',sEmpty:'Dodaj prvi cilj, npr. teretana 3 puta tjedno.',
+qT:'Prestajem',qSub:'Vrijeme bez loše navike. Posrnuće nije neuspjeh, nego novi pokušaj: tvoj rekord ostaje.',qWhat:'Što prestaješ?',qPh:'npr. Pušenje',cost:'Trošak dnevno, € (neobavezno)',since:'Datum početka',startC:'Započni brojanje',
+qP:['Pušenje','Alkohol','Masturbacija i porno','Slatkiši','Društvene mreže','Kockanje'],
+goal:'Cilj',record:'Rekord',rel:'Posrnuća',saved:'Ušteđeno',year:'Godišnje',relBtn:'Došlo je do posrnuća',resetQ:'Poništiti brojač?',yes:'Da, posrnuće',cancel:'Odustani',restart:'Počinjemo ispočetka. Tvoj rekord: {n}. Možeš ga oboriti!',
+warn:'Kod jake ovisnosti o alkoholu nagli prestanak može biti opasan. Najprije se posavjetuj s liječnikom.',qRing:'prosječan napredak do sljedećeg cilja',money:'ukupno ušteđeno',qEmpty:'Odaberi naviku koje se želiš riješiti.',h:'h',m:'min',
+pT:'Profil',guide:'Prikaži upute',close:'Zatvori',next:'Dalje',go:'Započni',
+o1t:'Dobro došli u New Life',o1d:'Tri odjeljka: navike, sport i prestanak loših navika. Svaki ima svoj krug koji napretkom prelazi iz crvene u zelenu.',
+o2t:'Dnevne navike',o2d:'Dodaj naviku i dodirni dan da ga označiš kao obavljen. Možeš označiti i prošle dane.',
+o3t:'Sport po tjednima',o3d:'Postavi cilj, npr. „teretana 3 puta tjedno”, i označavaj treninge. Svakog ponedjeljka brojanje kreće ispočetka.',
+o4t:'Prestanak loših navika',o4d:'Brojač pokazuje koliko dugo izdržavaš i koliko si novca uštedio. Posrnuće poništava brojač, ali rekord ostaje.',
+o5t:'Sve na dohvat ruke',o5d:'Između odjeljaka prebacuj se u donjem izborniku. U profilu možeš promijeniti jezik i ponovno otvoriti ove upute.',
+d:{one:'dan',few:'dana',other:'dana'},x:{one:'put',few:'puta',other:'puta'}},
+
+sr:{tag:'Мале навике које воде до великих промена.',reg:'Регистрација',log:'Пријава',nm:'Име',em:'Имејл',pw:'Лозинка (најмање 6 знакова)',npw:'Нова лозинка (најмање 6 знакова)',create:'Направи налог',enter:'Пријави се',savepw:'Сачувај нову лозинку',forgot:'Заборавили сте лозинку?',back:'Назад',demo:'Демо верзија: налози и подаци чувају се само у овом прегледачу.',lang:'Језик',
+eEm:'Унесите исправан имејл',ePw:'Лозинка мора имати најмање 6 знакова',eNm:'Унесите своје име',eEx:'Овај имејл је већ регистрован. Пријавите се или ресетујте лозинку.',eNf:'Не постоји налог са овим имејлом',eWr:'Погрешан имејл или лозинка',
+tH:'Навике',tS:'Спорт',tQ:'Остављам',tP:'Профил',today:'Данас',dToday:'урађено данас',best:'најдужи низ (дани)',w7:'последњих 7 дана',
+hPh:'Нова навика, нпр. „Читати 20 минута”',add:'Додај',hEmpty:'Још нема навика. Почни са једном:',hP:['Попити 2 л воде','Читати 20 минута','Јутарње вежбе','Без телефона до 10:00','Шетња'],
+streak:'низ',noStreak:'започни низ',del:'Обриши',deleted:'Обрисано: {x}',undo:'Поништи',
+sT:'Спорт: недељни циљеви',sSub:'Одреди колико пута недељно желиш да тренираш и обележавај тренинге. Недеља почиње у понедељак.',sName:'Спорт или активност',sPh:'нпр. Теретана',perW:'Пута недељно',addG:'Додај циљ',
+sP:['Теретана','Трчање','Фудбал','Пливање','Јога','Бициклизам','Бокс','Тенис','Кошарка','Истезање'],
+thisW:'ове недеље',left:'преостало',gDone:'циљ остварен',wRow:'Недеља заредом',total:'Укупно тренинга',sRing:'недељних циљева',gMet:'остварени циљеви',wWeek:'тренинга ове недеље',sEmpty:'Додај први циљ, нпр. теретана 3 пута недељно.',
+qT:'Остављам',qSub:'Време без лоше навике. Посрнуће није неуспех, већ нови покушај: твој рекорд остаје.',qWhat:'Шта остављаш?',qPh:'нпр. Пушење',cost:'Трошак дневно, € (необавезно)',since:'Датум почетка',startC:'Почни бројање',
+qP:['Пушење','Алкохол','Мастурбација и порно','Слаткиши','Друштвене мреже','Коцкање'],
+goal:'Циљ',record:'Рекорд',rel:'Посрнућа',saved:'Уштеђено',year:'Годишње',relBtn:'Дошло је до посрнућа',resetQ:'Ресетовати бројач?',yes:'Да, посрнуће',cancel:'Откажи',restart:'Почињемо испочетка. Твој рекорд: {n}. Можеш да га обориш!',
+warn:'Код јаке зависности од алкохола нагли прекид може бити опасан. Прво се посаветуј са лекаром.',qRing:'просечан напредак до следећег циља',money:'укупно уштеђено',qEmpty:'Изабери навику које желиш да се ослободиш.',h:'ч',m:'мин',
+pT:'Профил',guide:'Прикажи упутство',close:'Затвори',next:'Даље',go:'Почни',
+o1t:'Добро дошли у New Life',o1d:'Три одељка: навике, спорт и остављање лоших навика. Сваки има свој круг који напретком прелази из црвене у зелену.',
+o2t:'Дневне навике',o2d:'Додај навику и додирни дан да га обележиш као урађен. Можеш да обележиш и претходне дане.',
+o3t:'Спорт по недељама',o3d:'Постави циљ, нпр. „теретана 3 пута недељно”, и обележавај тренинге. Сваког понедељка бројање креће испочетка.',
+o4t:'Остављање лоших навика',o4d:'Бројач показује колико дуго издржаваш и колико си новца уштедео. Посрнуће ресетује бројач, али рекорд остаје.',
+o5t:'Све при руци',o5d:'Између одељака прелази у доњем менију. У профилу можеш да промениш језик и поново отвориш ово упутство.',
+d:{one:'дан',few:'дана',other:'дана'},x:{one:'пут',few:'пута',other:'пута'}},
+
+bg:{tag:'Малки навици, които водят до големи промени.',reg:'Регистрация',log:'Вход',nm:'Име',em:'Имейл',pw:'Парола (поне 6 знака)',npw:'Нова парола (поне 6 знака)',create:'Създай профил',enter:'Влез',savepw:'Запази новата парола',forgot:'Забравена парола?',back:'Назад',demo:'Демо версия: профилите и данните се пазят само в този браузър.',lang:'Език',
+eEm:'Въведи валиден имейл',ePw:'Паролата трябва да е поне 6 знака',eNm:'Въведи името си',eEx:'Този имейл вече е регистриран. Влез или смени паролата.',eNf:'Няма профил с този имейл',eWr:'Грешен имейл или парола',
+tH:'Навици',tS:'Спорт',tQ:'Отказвам',tP:'Профил',today:'Днес',dToday:'изпълнени днес',best:'най-дълга серия (дни)',w7:'последните 7 дни',
+hPh:'Нов навик, напр. „Чета 20 минути“',add:'Добави',hEmpty:'Още няма навици. Започни с един:',hP:['Да пия 2 л вода','Чета 20 минути','Сутрешна гимнастика','Без телефон до 10:00','Разходка'],
+streak:'серия',noStreak:'започни серия',del:'Изтрий',deleted:'Изтрито: {x}',undo:'Върни',
+sT:'Спорт: седмични цели',sSub:'Задай колко пъти седмично искаш да тренираш и отбелязвай тренировките. Седмицата започва в понеделник.',sName:'Спорт или занимание',sPh:'напр. Фитнес',perW:'Пъти седмично',addG:'Добави цел',
+sP:['Фитнес','Бягане','Футбол','Плуване','Йога','Колоездене','Бокс','Тенис','Баскетбол','Разтягане'],
+thisW:'тази седмица',left:'остават',gDone:'целта е изпълнена',wRow:'Поредни седмици',total:'Общо тренировки',sRing:'от седмичните цели',gMet:'изпълнени цели',wWeek:'тренировки тази седмица',sEmpty:'Добави първата си цел, напр. фитнес 3 пъти седмично.',
+qT:'Отказвам',qSub:'Време без лош навик. Срив не е провал, а нов опит: рекордът ти остава.',qWhat:'От какво се отказваш?',qPh:'напр. Пушене',cost:'Разход на ден, € (по желание)',since:'Начална дата',startC:'Започни отброяването',
+qP:['Пушене','Алкохол','Мастурбация и порно','Сладко','Социални мрежи','Хазарт'],
+goal:'Цел',record:'Рекорд',rel:'Сривове',saved:'Спестено',year:'За година',relBtn:'Имах срив',resetQ:'Да нулирам брояча?',yes:'Да, имах срив',cancel:'Отказ',restart:'Започваме отначало. Рекордът ти: {n}. Можеш да го подобриш!',
+warn:'При силна зависимост от алкохол рязкото спиране може да е опасно. Първо се консултирай с лекар.',qRing:'среден напредък към следващата цел',money:'спестени общо',qEmpty:'Избери навик, от който искаш да се отървеш.',h:'ч',m:'мин',
+pT:'Профил',guide:'Покажи упътването',close:'Затвори',next:'Напред',go:'Започни',
+o1t:'Добре дошли в New Life',o1d:'Три раздела: навици, спорт и отказване от лоши навици. Всеки има свой кръг, който с напредъка минава от червено към зелено.',
+o2t:'Ежедневни навици',o2d:'Добави навик и докосни ден, за да го отбележиш като изпълнен. Можеш да отбелязваш и минали дни.',
+o3t:'Спорт по седмици',o3d:'Задай цел, напр. „фитнес 3 пъти седмично“, и отбелязвай тренировките. Всеки понеделник броенето започва отначало.',
+o4t:'Отказване от лоши навици',o4d:'Броячът показва колко време издържаш и колко пари си спестил. Срив нулира брояча, но рекордът остава.',
+o5t:'Всичко подръка',o5d:'Превключвай разделите от долното меню. В профила можеш да смениш езика и да отвориш това упътване отново.',
+d:{one:'ден',other:'дни'},x:{one:'път',other:'пъти'}},
+
+ro:{tag:'Obiceiuri mici care duc la schimbări mari.',reg:'Înregistrare',log:'Autentificare',nm:'Nume',em:'E-mail',pw:'Parolă (min. 6 caractere)',npw:'Parolă nouă (min. 6 caractere)',create:'Creează cont',enter:'Conectează-te',savepw:'Salvează parola nouă',forgot:'Ai uitat parola?',back:'Înapoi',demo:'Versiune demo: conturile și datele sunt salvate doar în acest browser.',lang:'Limbă',
+eEm:'Introdu un e-mail valid',ePw:'Parola trebuie să aibă cel puțin 6 caractere',eNm:'Introdu-ți numele',eEx:'Acest e-mail este deja înregistrat. Conectează-te sau resetează parola.',eNf:'Nu există niciun cont cu acest e-mail',eWr:'E-mail sau parolă greșită',
+tH:'Obiceiuri',tS:'Sport',tQ:'Renunț',tP:'Profil',today:'Azi',dToday:'făcute azi',best:'cea mai lungă serie (zile)',w7:'ultimele 7 zile',
+hPh:'Obicei nou, de ex. „Citesc 20 de minute”',add:'Adaugă',hEmpty:'Încă nu ai obiceiuri. Începe cu unul:',hP:['Beau 2 l de apă','Citesc 20 de minute','Gimnastică de dimineață','Fără telefon până la 10:00','Plimbare'],
+streak:'serie',noStreak:'începe o serie',del:'Șterge',deleted:'Șters: {x}',undo:'Anulează',
+sT:'Sport: obiective săptămânale',sSub:'Stabilește de câte ori pe săptămână vrei să te antrenezi și bifează antrenamentele. Săptămâna începe luni.',sName:'Sport sau activitate',sPh:'de ex. Sală',perW:'Ori pe săptămână',addG:'Adaugă obiectiv',
+sP:['Sală','Alergare','Fotbal','Înot','Yoga','Ciclism','Box','Tenis','Baschet','Stretching'],
+thisW:'săptămâna aceasta',left:'rămase',gDone:'obiectiv atins',wRow:'Săptămâni la rând',total:'Total antrenamente',sRing:'din obiectivele săptămânii',gMet:'obiective atinse',wWeek:'antrenamente săptămâna aceasta',sEmpty:'Adaugă primul obiectiv, de exemplu sală de 3 ori pe săptămână.',
+qT:'Renunț',qSub:'Timp fără un obicei rău. O recădere nu e un eșec, ci o nouă încercare: recordul tău rămâne.',qWhat:'La ce renunți?',qPh:'de ex. Fumat',cost:'Cheltuieli pe zi, € (opțional)',since:'Data de început',startC:'Pornește numărătoarea',
+qP:['Fumat','Alcool','Masturbare și porno','Dulciuri','Rețele sociale','Jocuri de noroc'],
+goal:'Obiectiv',record:'Record',rel:'Recăderi',saved:'Economisit',year:'Pe an',relBtn:'Am avut o recădere',resetQ:'Resetezi contorul?',yes:'Da, am recăzut',cancel:'Anulează',restart:'O luăm de la capăt. Recordul tău: {n}. Îl poți depăși!',
+warn:'În cazul unei dependențe puternice de alcool, oprirea bruscă poate fi periculoasă. Discută mai întâi cu un medic.',qRing:'progres mediu spre următorul obiectiv',money:'economisit în total',qEmpty:'Alege un obicei de care vrei să scapi.',h:'h',m:'min',
+pT:'Profil',guide:'Arată ghidul',close:'Închide',next:'Înainte',go:'Începe',
+o1t:'Bun venit în New Life',o1d:'Trei secțiuni: obiceiuri, sport și renunțarea la obiceiurile rele. Fiecare are propriul cerc, care trece de la roșu la verde pe măsură ce progresezi.',
+o2t:'Obiceiuri zilnice',o2d:'Adaugă un obicei și atinge o zi ca s-o bifezi. Poți bifa și zilele trecute.',
+o3t:'Sport pe săptămână',o3d:'Stabilește un obiectiv, de pildă „sală de 3 ori pe săptămână”, și bifează antrenamentele. Numărătoarea reîncepe în fiecare luni.',
+o4t:'Renunță la obiceiurile rele',o4d:'Contorul arată de cât timp reziști și câți bani ai economisit. O recădere resetează contorul, dar recordul rămâne.',
+o5t:'Totul la îndemână',o5d:'Schimbă secțiunile din meniul de jos. În profil poți schimba limba și redeschide acest ghid.',
+d:{one:'zi',few:'zile',other:'de zile'},x:{one:'dată',few:'ori',other:'de ori'}},
+
+hu:{tag:'Apró szokások, amelyekből nagy változások lesznek.',reg:'Regisztráció',log:'Belépés',nm:'Név',em:'E-mail',pw:'Jelszó (min. 6 karakter)',npw:'Új jelszó (min. 6 karakter)',create:'Fiók létrehozása',enter:'Belépés',savepw:'Új jelszó mentése',forgot:'Elfelejtetted a jelszót?',back:'Vissza',demo:'Demóverzió: a fiókok és az adatok csak ebben a böngészőben tárolódnak.',lang:'Nyelv',
+eEm:'Adj meg egy érvényes e-mail-címet',ePw:'A jelszó legalább 6 karakter legyen',eNm:'Add meg a neved',eEx:'Ez az e-mail-cím már regisztrálva van. Lépj be, vagy állítsd vissza a jelszót.',eNf:'Nincs fiók ezzel az e-mail-címmel',eWr:'Hibás e-mail-cím vagy jelszó',
+tH:'Szokások',tS:'Sport',tQ:'Leszokás',tP:'Profil',today:'Ma',dToday:'kész ma',best:'leghosszabb sorozat (nap)',w7:'elmúlt 7 nap',
+hPh:'Új szokás, pl. „20 perc olvasás”',add:'Hozzáadás',hEmpty:'Még nincs szokásod. Kezdd eggyel:',hP:['2 liter víz','20 perc olvasás','Reggeli torna','Nincs telefon 10:00-ig','Séta'],
+streak:'sorozat',noStreak:'kezdj sorozatot',del:'Törlés',deleted:'Törölve: {x}',undo:'Visszavonás',
+sT:'Sport: heti célok',sSub:'Állítsd be, hetente hányszor szeretnél edzeni, és pipáld ki az edzéseket. A hét hétfőn kezdődik.',sName:'Sport vagy tevékenység',sPh:'pl. Edzőterem',perW:'Alkalom hetente',addG:'Cél hozzáadása',
+sP:['Edzőterem','Futás','Foci','Úszás','Jóga','Kerékpár','Box','Tenisz','Kosárlabda','Nyújtás'],
+thisW:'ezen a héten',left:'hátravan',gDone:'cél teljesítve',wRow:'Egymást követő hetek',total:'Összes edzés',sRing:'a heti célokból',gMet:'teljesített cél',wWeek:'edzés ezen a héten',sEmpty:'Add hozzá az első célod, pl. heti 3 edzőtermet.',
+qT:'Leszokás',qSub:'Idő rossz szokás nélkül. A visszaesés nem kudarc, hanem új próbálkozás: a rekordod megmarad.',qWhat:'Miről szoksz le?',qPh:'pl. Dohányzás',cost:'Napi kiadás, € (nem kötelező)',since:'Kezdés dátuma',startC:'Számlálás indítása',
+qP:['Dohányzás','Alkohol','Maszturbáció és pornó','Édesség','Közösségi média','Szerencsejáték'],
+goal:'Cél',record:'Rekord',rel:'Visszaesések',saved:'Megtakarítva',year:'Évente',relBtn:'Visszaestem',resetQ:'Nullázod a számlálót?',yes:'Igen, visszaestem',cancel:'Mégse',restart:'Újrakezdjük. A rekordod: {n}. Meg tudod dönteni!',
+warn:'Erős alkoholfüggőség esetén a hirtelen abbahagyás veszélyes lehet. Előbb beszélj orvossal.',qRing:'átlagos haladás a következő célig',money:'összesen megtakarítva',qEmpty:'Válassz egy szokást, amitől meg akarsz szabadulni.',h:'ó',m:'perc',
+pT:'Profil',guide:'Útmutató megnyitása',close:'Bezárás',next:'Tovább',go:'Kezdés',
+o1t:'Üdv a New Life alkalmazásban',o1d:'Három rész: szokások, sport és leszokás. Mindegyiknek saját gyűrűje van, amely a haladással pirosból zöldbe vált.',
+o2t:'Napi szokások',o2d:'Adj hozzá egy szokást, és koppints egy napra, hogy kipipáld. A korábbi napokat is kipipálhatod.',
+o3t:'Sport hetente',o3d:'Állíts be egy célt, például „heti 3 edzőterem”, és pipáld ki az edzéseket. Minden hétfőn újraindul a számolás.',
+o4t:'Leszokás a rossz szokásokról',o4d:'A számláló mutatja, mióta tartasz ki, és mennyi pénzt spóroltál. A visszaesés nullázza a számlálót, de a rekord megmarad.',
+o5t:'Minden kéznél',o5d:'Az alsó menüben válthatsz a részek között. A profilban nyelvet válthatsz, és újra megnyithatod ezt az útmutatót.',
+d:{one:'nap',other:'nap'},x:{one:'alkalom',other:'alkalom'}},
+
+el:{tag:'Μικρές συνήθειες που φέρνουν μεγάλες αλλαγές.',reg:'Εγγραφή',log:'Σύνδεση',nm:'Όνομα',em:'Email',pw:'Κωδικός (τουλάχιστον 6 χαρακτήρες)',npw:'Νέος κωδικός (τουλάχιστον 6 χαρακτήρες)',create:'Δημιουργία λογαριασμού',enter:'Σύνδεση',savepw:'Αποθήκευση νέου κωδικού',forgot:'Ξεχάσατε τον κωδικό;',back:'Πίσω',demo:'Δοκιμαστική έκδοση: οι λογαριασμοί και τα δεδομένα αποθηκεύονται μόνο σε αυτό το πρόγραμμα περιήγησης.',lang:'Γλώσσα',
+eEm:'Εισαγάγετε έγκυρο email',ePw:'Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες',eNm:'Εισαγάγετε το όνομά σας',eEx:'Αυτό το email είναι ήδη εγγεγραμμένο. Συνδεθείτε ή επαναφέρετε τον κωδικό.',eNf:'Δεν υπάρχει λογαριασμός με αυτό το email',eWr:'Λάθος email ή κωδικός',
+tH:'Συνήθειες',tS:'Άθληση',tQ:'Κόβω',tP:'Προφίλ',today:'Σήμερα',dToday:'ολοκληρώθηκαν σήμερα',best:'μεγαλύτερο σερί (ημέρες)',w7:'τελευταίες 7 ημέρες',
+hPh:'Νέα συνήθεια, π.χ. «Διάβασμα 20 λεπτά»',add:'Προσθήκη',hEmpty:'Δεν υπάρχουν ακόμη συνήθειες. Ξεκίνα με μία:',hP:['2 λίτρα νερό','Διάβασμα 20 λεπτά','Πρωινή γυμναστική','Χωρίς κινητό ως τις 10:00','Περπάτημα'],
+streak:'σερί',noStreak:'ξεκίνα σερί',del:'Διαγραφή',deleted:'Διαγράφηκε: {x}',undo:'Αναίρεση',
+sT:'Άθληση: εβδομαδιαίοι στόχοι',sSub:'Όρισε πόσες φορές την εβδομάδα θέλεις να προπονείσαι και σημείωνε τις προπονήσεις. Η εβδομάδα ξεκινά τη Δευτέρα.',sName:'Άθλημα ή δραστηριότητα',sPh:'π.χ. Γυμναστήριο',perW:'Φορές την εβδομάδα',addG:'Προσθήκη στόχου',
+sP:['Γυμναστήριο','Τρέξιμο','Ποδόσφαιρο','Κολύμπι','Γιόγκα','Ποδήλατο','Πυγμαχία','Τένις','Μπάσκετ','Διατάσεις'],
+thisW:'αυτή την εβδομάδα',left:'απομένουν',gDone:'ο στόχος επιτεύχθηκε',wRow:'Εβδομάδες στη σειρά',total:'Σύνολο προπονήσεων',sRing:'των εβδομαδιαίων στόχων',gMet:'στόχοι επιτεύχθηκαν',wWeek:'προπονήσεις αυτή την εβδομάδα',sEmpty:'Πρόσθεσε τον πρώτο σου στόχο, π.χ. γυμναστήριο 3 φορές την εβδομάδα.',
+qT:'Κόβω',qSub:'Χρόνος χωρίς κακή συνήθεια. Μια υποτροπή δεν είναι αποτυχία αλλά νέα προσπάθεια: το ρεκόρ σου μένει.',qWhat:'Τι κόβεις;',qPh:'π.χ. Κάπνισμα',cost:'Έξοδα ανά ημέρα, € (προαιρετικό)',since:'Ημερομηνία έναρξης',startC:'Έναρξη μέτρησης',
+qP:['Κάπνισμα','Αλκοόλ','Αυνανισμός και πορνό','Γλυκά','Μέσα κοινωνικής δικτύωσης','Τζόγος'],
+goal:'Στόχος',record:'Ρεκόρ',rel:'Υποτροπές',saved:'Εξοικονόμηση',year:'Ανά έτος',relBtn:'Είχα υποτροπή',resetQ:'Μηδενισμός μετρητή;',yes:'Ναι, είχα υποτροπή',cancel:'Άκυρο',restart:'Ξεκινάμε από την αρχή. Το ρεκόρ σου: {n}. Μπορείς να το σπάσεις!',
+warn:'Σε έντονη εξάρτηση από το αλκοόλ, η απότομη διακοπή μπορεί να είναι επικίνδυνη. Μίλησε πρώτα με γιατρό.',qRing:'μέση πρόοδος προς τον επόμενο στόχο',money:'εξοικονομήθηκαν συνολικά',qEmpty:'Διάλεξε μια συνήθεια που θέλεις να κόψεις.',h:'ώ.',m:'λεπ.',
+pT:'Προφίλ',guide:'Εμφάνιση οδηγού',close:'Κλείσιμο',next:'Επόμενο',go:'Ξεκινάμε',
+o1t:'Καλώς ήρθες στο New Life',o1d:'Τρεις ενότητες: συνήθειες, άθληση και κόψιμο κακών συνηθειών. Η καθεμία έχει τον δικό της δακτύλιο, που από κόκκινος γίνεται πράσινος όσο προχωράς.',
+o2t:'Καθημερινές συνήθειες',o2d:'Πρόσθεσε μια συνήθεια και πάτησε μια ημέρα για να τη σημειώσεις. Μπορείς να σημειώσεις και προηγούμενες ημέρες.',
+o3t:'Άθληση ανά εβδομάδα',o3d:'Όρισε έναν στόχο, π.χ. «γυμναστήριο 3 φορές την εβδομάδα», και σημείωνε τις προπονήσεις. Κάθε Δευτέρα η μέτρηση ξεκινά από την αρχή.',
+o4t:'Κόψε τις κακές συνήθειες',o4d:'Ο μετρητής δείχνει πόσο καιρό αντέχεις και πόσα χρήματα εξοικονόμησες. Μια υποτροπή μηδενίζει τον μετρητή, αλλά το ρεκόρ μένει.',
+o5t:'Όλα στο χέρι σου',o5d:'Άλλαξε ενότητα από το κάτω μενού. Στο προφίλ μπορείς να αλλάξεις γλώσσα και να ανοίξεις ξανά αυτόν τον οδηγό.',
+d:{one:'ημέρα',other:'ημέρες'},x:{one:'φορά',other:'φορές'}},
+
+sv:{tag:'Små vanor som blir stora förändringar.',reg:'Registrera',log:'Logga in',nm:'Namn',em:'E-post',pw:'Lösenord (minst 6 tecken)',npw:'Nytt lösenord (minst 6 tecken)',create:'Skapa konto',enter:'Logga in',savepw:'Spara nytt lösenord',forgot:'Glömt lösenordet?',back:'Tillbaka',demo:'Demoversion: konton och data sparas bara i den här webbläsaren.',lang:'Språk',
+eEm:'Ange en giltig e-postadress',ePw:'Lösenordet måste ha minst 6 tecken',eNm:'Ange ditt namn',eEx:'E-postadressen är redan registrerad. Logga in eller återställ lösenordet.',eNf:'Inget konto med den här e-postadressen',eWr:'Fel e-postadress eller lösenord',
+tH:'Vanor',tS:'Träning',tQ:'Sluta',tP:'Profil',today:'Idag',dToday:'klart idag',best:'längsta svit (dagar)',w7:'senaste 7 dagarna',
+hPh:'Ny vana, t.ex. ”Läsa 20 minuter”',add:'Lägg till',hEmpty:'Inga vanor än. Börja med en:',hP:['Dricka 2 liter vatten','Läsa 20 minuter','Morgongympa','Ingen mobil före 10:00','Promenad'],
+streak:'svit',noStreak:'starta en svit',del:'Ta bort',deleted:'Borttaget: {x}',undo:'Ångra',
+sT:'Träning: veckomål',sSub:'Bestäm hur många gånger i veckan du vill träna och bocka av passen. Veckan börjar på måndag.',sName:'Sport eller aktivitet',sPh:'t.ex. Gym',perW:'Gånger per vecka',addG:'Lägg till mål',
+sP:['Gym','Löpning','Fotboll','Simning','Yoga','Cykling','Boxning','Tennis','Basket','Stretching'],
+thisW:'den här veckan',left:'kvar',gDone:'målet nått',wRow:'Veckor i rad',total:'Totalt antal pass',sRing:'av veckomålen',gMet:'mål nådda',wWeek:'pass den här veckan',sEmpty:'Lägg till ditt första mål, t.ex. gym 3 gånger i veckan.',
+qT:'Sluta',qSub:'Tid utan en dålig vana. Ett återfall är inget misslyckande utan ett nytt försök: ditt rekord finns kvar.',qWhat:'Vad slutar du med?',qPh:'t.ex. Rökning',cost:'Kostnad per dag, € (valfritt)',since:'Startdatum',startC:'Börja räkna',
+qP:['Rökning','Alkohol','Onani och porr','Sötsaker','Sociala medier','Spel om pengar'],
+goal:'Mål',record:'Rekord',rel:'Återfall',saved:'Sparat',year:'Per år',relBtn:'Jag fick ett återfall',resetQ:'Nollställa räknaren?',yes:'Ja, återfall',cancel:'Avbryt',restart:'Vi börjar om. Ditt rekord: {n}. Du kan slå det!',
+warn:'Vid kraftigt alkoholberoende kan det vara farligt att sluta tvärt. Prata med en läkare först.',qRing:'genomsnittlig väg till nästa mål',money:'sparat totalt',qEmpty:'Välj en vana du vill bli av med.',h:'tim',m:'min',
+pT:'Profil',guide:'Visa guiden',close:'Stäng',next:'Nästa',go:'Kom igång',
+o1t:'Välkommen till New Life',o1d:'Tre delar: vanor, träning och att sluta med dåliga vanor. Varje del har en egen ring som går från rött till grönt när du gör framsteg.',
+o2t:'Dagliga vanor',o2d:'Lägg till en vana och tryck på en dag för att bocka av den. Du kan bocka av tidigare dagar också.',
+o3t:'Träning per vecka',o3d:'Sätt ett mål, till exempel ”gym 3 gånger i veckan”, och bocka av passen. Räkningen börjar om varje måndag.',
+o4t:'Sluta med dåliga vanor',o4d:'Räknaren visar hur länge du har hållit ut och hur mycket pengar du har sparat. Ett återfall nollställer räknaren, men rekordet finns kvar.',
+o5t:'Allt nära till hands',o5d:'Byt del i menyn längst ner. I profilen kan du byta språk och öppna den här guiden igen.',
+d:{one:'dag',other:'dagar'},x:{one:'gång',other:'gånger'}},
+
+da:{tag:'Små vaner, der bliver til store forandringer.',reg:'Opret',log:'Log ind',nm:'Navn',em:'E-mail',pw:'Adgangskode (mindst 6 tegn)',npw:'Ny adgangskode (mindst 6 tegn)',create:'Opret konto',enter:'Log ind',savepw:'Gem ny adgangskode',forgot:'Glemt adgangskode?',back:'Tilbage',demo:'Demoversion: konti og data gemmes kun i denne browser.',lang:'Sprog',
+eEm:'Indtast en gyldig e-mail',ePw:'Adgangskoden skal have mindst 6 tegn',eNm:'Indtast dit navn',eEx:'Denne e-mail er allerede registreret. Log ind, eller nulstil adgangskoden.',eNf:'Der findes ingen konto med denne e-mail',eWr:'Forkert e-mail eller adgangskode',
+tH:'Vaner',tS:'Sport',tQ:'Stop',tP:'Profil',today:'I dag',dToday:'klaret i dag',best:'længste stime (dage)',w7:'seneste 7 dage',
+hPh:'Ny vane, f.eks. »Læse 20 minutter«',add:'Tilføj',hEmpty:'Ingen vaner endnu. Start med én:',hP:['Drikke 2 liter vand','Læse 20 minutter','Morgengymnastik','Ingen telefon før kl. 10','Gåtur'],
+streak:'stime',noStreak:'start en stime',del:'Slet',deleted:'Slettet: {x}',undo:'Fortryd',
+sT:'Sport: ugemål',sSub:'Vælg, hvor mange gange om ugen du vil træne, og sæt flueben ved dine træninger. Ugen starter mandag.',sName:'Sport eller aktivitet',sPh:'f.eks. Fitness',perW:'Gange om ugen',addG:'Tilføj mål',
+sP:['Fitness','Løb','Fodbold','Svømning','Yoga','Cykling','Boksning','Tennis','Basketball','Udstrækning'],
+thisW:'denne uge',left:'tilbage',gDone:'mål nået',wRow:'Uger i træk',total:'Træninger i alt',sRing:'af ugemålene',gMet:'mål nået',wWeek:'træninger denne uge',sEmpty:'Tilføj dit første mål, f.eks. fitness 3 gange om ugen.',
+qT:'Stop',qSub:'Tid uden en dårlig vane. Et tilbagefald er ikke et nederlag, men et nyt forsøg: din rekord bliver stående.',qWhat:'Hvad stopper du med?',qPh:'f.eks. Rygning',cost:'Udgift pr. dag, € (valgfrit)',since:'Startdato',startC:'Start tælleren',
+qP:['Rygning','Alkohol','Onani og porno','Slik','Sociale medier','Spil om penge'],
+goal:'Mål',record:'Rekord',rel:'Tilbagefald',saved:'Sparet',year:'Om året',relBtn:'Jeg fik et tilbagefald',resetQ:'Nulstil tælleren?',yes:'Ja, tilbagefald',cancel:'Annuller',restart:'Vi starter forfra. Din rekord: {n}. Du kan slå den!',
+warn:'Ved stærk alkoholafhængighed kan det være farligt at stoppe brat. Tal med en læge først.',qRing:'gennemsnitlig vej til næste mål',money:'sparet i alt',qEmpty:'Vælg en vane, du gerne vil af med.',h:'t',m:'min',
+pT:'Profil',guide:'Vis guiden',close:'Luk',next:'Næste',go:'Kom i gang',
+o1t:'Velkommen til New Life',o1d:'Tre afsnit: vaner, sport og at stoppe med dårlige vaner. Hvert afsnit har sin egen ring, der skifter fra rød til grøn, efterhånden som du gør fremskridt.',
+o2t:'Daglige vaner',o2d:'Tilføj en vane, og tryk på en dag for at sætte flueben. Du kan også markere tidligere dage.',
+o3t:'Sport pr. uge',o3d:'Sæt et mål som »fitness 3 gange om ugen«, og sæt flueben ved træningerne. Hver mandag starter optællingen forfra.',
+o4t:'Stop dårlige vaner',o4d:'Tælleren viser, hvor længe du har holdt ud, og hvor mange penge du har sparet. Et tilbagefald nulstiller tælleren, men rekorden bliver.',
+o5t:'Alt lige ved hånden',o5d:'Skift afsnit i menuen nederst. I profilen kan du skifte sprog og åbne denne guide igen.',
+d:{one:'dag',other:'dage'},x:{one:'gang',other:'gange'}},
+
+nb:{tag:'Små vaner som blir til store forandringer.',reg:'Registrer',log:'Logg inn',nm:'Navn',em:'E-post',pw:'Passord (minst 6 tegn)',npw:'Nytt passord (minst 6 tegn)',create:'Opprett konto',enter:'Logg inn',savepw:'Lagre nytt passord',forgot:'Glemt passordet?',back:'Tilbake',demo:'Demoversjon: kontoer og data lagres bare i denne nettleseren.',lang:'Språk',
+eEm:'Skriv inn en gyldig e-postadresse',ePw:'Passordet må ha minst 6 tegn',eNm:'Skriv inn navnet ditt',eEx:'Denne e-postadressen er allerede registrert. Logg inn eller tilbakestill passordet.',eNf:'Fant ingen konto med denne e-postadressen',eWr:'Feil e-postadresse eller passord',
+tH:'Vaner',tS:'Trening',tQ:'Slutte',tP:'Profil',today:'I dag',dToday:'gjort i dag',best:'lengste rekke (dager)',w7:'siste 7 dager',
+hPh:'Ny vane, f.eks. «Lese 20 minutter»',add:'Legg til',hEmpty:'Ingen vaner ennå. Start med én:',hP:['Drikke 2 liter vann','Lese 20 minutter','Morgentrim','Ingen mobil før kl. 10','Gåtur'],
+streak:'rekke',noStreak:'start en rekke',del:'Slett',deleted:'Slettet: {x}',undo:'Angre',
+sT:'Trening: ukemål',sSub:'Velg hvor mange ganger i uken du vil trene, og kryss av øktene. Uken starter på mandag.',sName:'Sport eller aktivitet',sPh:'f.eks. Treningssenter',perW:'Ganger i uken',addG:'Legg til mål',
+sP:['Treningssenter','Løping','Fotball','Svømming','Yoga','Sykling','Boksing','Tennis','Basketball','Tøying'],
+thisW:'denne uken',left:'igjen',gDone:'mål nådd',wRow:'Uker på rad',total:'Økter totalt',sRing:'av ukemålene',gMet:'mål nådd',wWeek:'økter denne uken',sEmpty:'Legg til ditt første mål, f.eks. treningssenter 3 ganger i uken.',
+qT:'Slutte',qSub:'Tid uten en dårlig vane. Et tilbakefall er ikke et nederlag, men et nytt forsøk: rekorden din blir stående.',qWhat:'Hva slutter du med?',qPh:'f.eks. Røyking',cost:'Utgift per dag, € (valgfritt)',since:'Startdato',startC:'Start telleren',
+qP:['Røyking','Alkohol','Onani og porno','Søtsaker','Sosiale medier','Pengespill'],
+goal:'Mål',record:'Rekord',rel:'Tilbakefall',saved:'Spart',year:'Per år',relBtn:'Jeg fikk tilbakefall',resetQ:'Nullstille telleren?',yes:'Ja, tilbakefall',cancel:'Avbryt',restart:'Vi begynner på nytt. Rekorden din: {n}. Du kan slå den!',
+warn:'Ved sterk alkoholavhengighet kan det være farlig å slutte brått. Snakk med en lege først.',qRing:'gjennomsnittlig vei til neste mål',money:'spart totalt',qEmpty:'Velg en vane du vil bli kvitt.',h:'t',m:'min',
+pT:'Profil',guide:'Vis veiledningen',close:'Lukk',next:'Neste',go:'Kom i gang',
+o1t:'Velkommen til New Life',o1d:'Tre deler: vaner, trening og å slutte med dårlige vaner. Hver del har sin egen ring som går fra rødt til grønt etter hvert som du gjør fremskritt.',
+o2t:'Daglige vaner',o2d:'Legg til en vane og trykk på en dag for å krysse den av. Du kan også krysse av tidligere dager.',
+o3t:'Trening per uke',o3d:'Sett et mål, for eksempel «treningssenter 3 ganger i uken», og kryss av øktene. Tellingen starter på nytt hver mandag.',
+o4t:'Slutt med dårlige vaner',o4d:'Telleren viser hvor lenge du har holdt ut og hvor mye penger du har spart. Et tilbakefall nullstiller telleren, men rekorden blir stående.',
+o5t:'Alt lett tilgjengelig',o5d:'Bytt del i menyen nederst. I profilen kan du bytte språk og åpne denne veiledningen igjen.',
+d:{one:'dag',other:'dager'},x:{one:'gang',other:'ganger'}},
+
+fi:{tag:'Pienet tavat, joista syntyy suuria muutoksia.',reg:'Rekisteröidy',log:'Kirjaudu',nm:'Nimi',em:'Sähköposti',pw:'Salasana (vähintään 6 merkkiä)',npw:'Uusi salasana (vähintään 6 merkkiä)',create:'Luo tili',enter:'Kirjaudu sisään',savepw:'Tallenna uusi salasana',forgot:'Unohditko salasanan?',back:'Takaisin',demo:'Demoversio: tilit ja tiedot tallennetaan vain tähän selaimeen.',lang:'Kieli',
+eEm:'Anna kelvollinen sähköpostiosoite',ePw:'Salasanassa on oltava vähintään 6 merkkiä',eNm:'Anna nimesi',eEx:'Tämä sähköposti on jo rekisteröity. Kirjaudu sisään tai vaihda salasana.',eNf:'Tällä sähköpostilla ei ole tiliä',eWr:'Väärä sähköposti tai salasana',
+tH:'Tavat',tS:'Liikunta',tQ:'Lopetan',tP:'Profiili',today:'Tänään',dToday:'tehty tänään',best:'pisin putki (päivää)',w7:'viimeiset 7 päivää',
+hPh:'Uusi tapa, esim. ”Lue 20 minuuttia”',add:'Lisää',hEmpty:'Ei vielä tapoja. Aloita yhdellä:',hP:['Juo 2 litraa vettä','Lue 20 minuuttia','Aamujumppa','Ei puhelinta ennen klo 10','Kävely'],
+streak:'putki',noStreak:'aloita putki',del:'Poista',deleted:'Poistettu: {x}',undo:'Kumoa',
+sT:'Liikunta: viikkotavoitteet',sSub:'Valitse, montako kertaa viikossa haluat treenata, ja merkitse treenit. Viikko alkaa maanantaina.',sName:'Laji tai aktiviteetti',sPh:'esim. Kuntosali',perW:'Kertaa viikossa',addG:'Lisää tavoite',
+sP:['Kuntosali','Juoksu','Jalkapallo','Uinti','Jooga','Pyöräily','Nyrkkeily','Tennis','Koripallo','Venyttely'],
+thisW:'tällä viikolla',left:'jäljellä',gDone:'tavoite saavutettu',wRow:'Viikkoa putkeen',total:'Treenejä yhteensä',sRing:'viikkotavoitteista',gMet:'tavoitetta saavutettu',wWeek:'treeniä tällä viikolla',sEmpty:'Lisää ensimmäinen tavoitteesi, esim. kuntosali 3 kertaa viikossa.',
+qT:'Lopetan',qSub:'Aika ilman huonoa tapaa. Retkahdus ei ole epäonnistuminen vaan uusi yritys: ennätyksesi säilyy.',qWhat:'Mitä lopetat?',qPh:'esim. Tupakointi',cost:'Kulut päivässä, € (valinnainen)',since:'Aloituspäivä',startC:'Aloita laskenta',
+qP:['Tupakointi','Alkoholi','Itsetyydytys ja porno','Makeiset','Sosiaalinen media','Rahapelit'],
+goal:'Tavoite',record:'Ennätys',rel:'Retkahdukset',saved:'Säästetty',year:'Vuodessa',relBtn:'Retkahdin',resetQ:'Nollataanko laskuri?',yes:'Kyllä, retkahdin',cancel:'Peruuta',restart:'Aloitetaan alusta. Ennätyksesi: {n}. Pystyt rikkomaan sen!',
+warn:'Vahvassa alkoholiriippuvuudessa äkillinen lopettaminen voi olla vaarallista. Keskustele ensin lääkärin kanssa.',qRing:'keskimääräinen matka seuraavaan tavoitteeseen',money:'säästetty yhteensä',qEmpty:'Valitse tapa, josta haluat eroon.',h:'t',m:'min',
+pT:'Profiili',guide:'Näytä opas',close:'Sulje',next:'Seuraava',go:'Aloitetaan',
+o1t:'Tervetuloa sovellukseen New Life',o1d:'Kolme osiota: tavat, liikunta ja huonoista tavoista luopuminen. Jokaisella on oma rengas, joka muuttuu punaisesta vihreäksi edistymisesi mukaan.',
+o2t:'Päivittäiset tavat',o2d:'Lisää tapa ja napauta päivää merkitäksesi sen tehdyksi. Voit merkitä myös menneitä päiviä.',
+o3t:'Liikunta viikoittain',o3d:'Aseta tavoite, esimerkiksi ”kuntosali 3 kertaa viikossa”, ja merkitse treenit. Laskenta alkaa alusta joka maanantai.',
+o4t:'Huonoista tavoista eroon',o4d:'Laskuri näyttää, kuinka kauan olet kestänyt ja paljonko rahaa olet säästänyt. Retkahdus nollaa laskurin, mutta ennätys säilyy.',
+o5t:'Kaikki käden ulottuvilla',o5d:'Vaihda osiota alavalikosta. Profiilissa voit vaihtaa kielen ja avata tämän oppaan uudelleen.',
+d:{one:'päivä',other:'päivää'},x:{one:'kerta',other:'kertaa'}},
+
+et:{tag:'Väikesed harjumused, millest saavad suured muutused.',reg:'Registreeru',log:'Logi sisse',nm:'Nimi',em:'E-post',pw:'Parool (vähemalt 6 märki)',npw:'Uus parool (vähemalt 6 märki)',create:'Loo konto',enter:'Logi sisse',savepw:'Salvesta uus parool',forgot:'Unustasid parooli?',back:'Tagasi',demo:'Demoversioon: kontod ja andmed salvestatakse ainult selles brauseris.',lang:'Keel',
+eEm:'Sisesta kehtiv e-posti aadress',ePw:'Parool peab olema vähemalt 6 märki',eNm:'Sisesta oma nimi',eEx:'See e-post on juba registreeritud. Logi sisse või lähtesta parool.',eNf:'Selle e-postiga kontot ei leitud',eWr:'Vale e-post või parool',
+tH:'Harjumused',tS:'Sport',tQ:'Loobun',tP:'Profiil',today:'Täna',dToday:'täna tehtud',best:'pikim seeria (päevad)',w7:'viimased 7 päeva',
+hPh:'Uus harjumus, nt „Loe 20 minutit”',add:'Lisa',hEmpty:'Harjumusi veel pole. Alusta ühest:',hP:['Joo 2 liitrit vett','Loe 20 minutit','Hommikvõimlemine','Telefonita kuni 10:00','Jalutuskäik'],
+streak:'seeria',noStreak:'alusta seeriat',del:'Kustuta',deleted:'Kustutatud: {x}',undo:'Võta tagasi',
+sT:'Sport: nädala eesmärgid',sSub:'Määra, mitu korda nädalas tahad treenida, ja märgi treeningud. Nädal algab esmaspäeval.',sName:'Spordiala või tegevus',sPh:'nt Jõusaal',perW:'Korda nädalas',addG:'Lisa eesmärk',
+sP:['Jõusaal','Jooksmine','Jalgpall','Ujumine','Jooga','Rattasõit','Poks','Tennis','Korvpall','Venitamine'],
+thisW:'sel nädalal',left:'jäänud',gDone:'eesmärk täidetud',wRow:'Nädalaid järjest',total:'Treeninguid kokku',sRing:'nädala eesmärkidest',gMet:'eesmärki täidetud',wWeek:'treeningut sel nädalal',sEmpty:'Lisa oma esimene eesmärk, nt jõusaal 3 korda nädalas.',
+qT:'Loobun',qSub:'Aeg ilma halva harjumuseta. Tagasilangus pole läbikukkumine, vaid uus katse: sinu rekord jääb alles.',qWhat:'Millest loobud?',qPh:'nt Suitsetamine',cost:'Kulu päevas, € (valikuline)',since:'Alguskuupäev',startC:'Alusta loendamist',
+qP:['Suitsetamine','Alkohol','Masturbeerimine ja porno','Maiustused','Sotsiaalmeedia','Hasartmängud'],
+goal:'Eesmärk',record:'Rekord',rel:'Tagasilangusi',saved:'Säästetud',year:'Aastas',relBtn:'Mul oli tagasilangus',resetQ:'Kas nullida loendur?',yes:'Jah, tagasilangus',cancel:'Tühista',restart:'Alustame otsast. Sinu rekord: {n}. Suudad selle ületada!',
+warn:'Tugeva alkoholisõltuvuse korral võib järsk loobumine olla ohtlik. Räägi enne arstiga.',qRing:'keskmine edenemine järgmise eesmärgini',money:'kokku säästetud',qEmpty:'Vali harjumus, millest tahad vabaneda.',h:'t',m:'min',
+pT:'Profiil',guide:'Näita juhendit',close:'Sulge',next:'Edasi',go:'Alusta',
+o1t:'Tere tulemast rakendusse New Life',o1d:'Kolm jaotist: harjumused, sport ja halbadest harjumustest loobumine. Igal neist on oma rõngas, mis edenedes muutub punasest roheliseks.',
+o2t:'Igapäevased harjumused',o2d:'Lisa harjumus ja puuduta päeva, et see tehtuks märkida. Märkida saab ka möödunud päevi.',
+o3t:'Sport nädala kaupa',o3d:'Sea eesmärk, näiteks „jõusaal 3 korda nädalas”, ja märgi treeningud. Igal esmaspäeval algab loendus otsast.',
+o4t:'Loobu halbadest harjumustest',o4d:'Loendur näitab, kui kaua oled vastu pidanud ja kui palju raha säästnud. Tagasilangus nullib loenduri, kuid rekord jääb alles.',
+o5t:'Kõik käeulatuses',o5d:'Vaheta jaotisi alumises menüüs. Profiilis saad keelt vahetada ja selle juhendi uuesti avada.',
+d:{one:'päev',other:'päeva'},x:{one:'kord',other:'korda'}},
+
+lv:{tag:'Mazi ieradumi, kas pārvēršas lielās pārmaiņās.',reg:'Reģistrēties',log:'Pieteikties',nm:'Vārds',em:'E-pasts',pw:'Parole (vismaz 6 rakstzīmes)',npw:'Jaunā parole (vismaz 6 rakstzīmes)',create:'Izveidot kontu',enter:'Pieteikties',savepw:'Saglabāt jauno paroli',forgot:'Aizmirsi paroli?',back:'Atpakaļ',demo:'Demoversija: konti un dati tiek glabāti tikai šajā pārlūkā.',lang:'Valoda',
+eEm:'Ievadi derīgu e-pastu',ePw:'Parolei jābūt vismaz 6 rakstzīmes garai',eNm:'Ievadi savu vārdu',eEx:'Šis e-pasts jau ir reģistrēts. Piesakies vai atiestati paroli.',eNf:'Konts ar šo e-pastu nav atrasts',eWr:'Nepareizs e-pasts vai parole',
+tH:'Ieradumi',tS:'Sports',tQ:'Atmetu',tP:'Profils',today:'Šodien',dToday:'izpildīti šodien',best:'garākā sērija (dienas)',w7:'pēdējās 7 dienas',
+hPh:'Jauns ieradums, piem., “Lasīt 20 minūtes”',add:'Pievienot',hEmpty:'Vēl nav ieradumu. Sāc ar vienu:',hP:['Izdzert 2 l ūdens','Lasīt 20 minūtes','Rīta vingrošana','Bez telefona līdz 10:00','Pastaiga'],
+streak:'sērija',noStreak:'sāc sēriju',del:'Dzēst',deleted:'Dzēsts: {x}',undo:'Atsaukt',
+sT:'Sports: nedēļas mērķi',sSub:'Nosaki, cik reizes nedēļā vēlies trenēties, un atzīmē treniņus. Nedēļa sākas pirmdienā.',sName:'Sporta veids vai nodarbe',sPh:'piem., Sporta zāle',perW:'Reizes nedēļā',addG:'Pievienot mērķi',
+sP:['Sporta zāle','Skriešana','Futbols','Peldēšana','Joga','Riteņbraukšana','Bokss','Teniss','Basketbols','Stiepšanās'],
+thisW:'šonedēļ',left:'atlicis',gDone:'mērķis sasniegts',wRow:'Nedēļas pēc kārtas',total:'Treniņi kopā',sRing:'no nedēļas mērķiem',gMet:'mērķi sasniegti',wWeek:'treniņi šonedēļ',sEmpty:'Pievieno pirmo mērķi, piem., sporta zāle 3 reizes nedēļā.',
+qT:'Atmetu',qSub:'Laiks bez kaitīga ieraduma. Atkrišana nav neveiksme, bet jauns mēģinājums: tavs rekords saglabājas.',qWhat:'Ko tu atmet?',qPh:'piem., Smēķēšana',cost:'Tēriņi dienā, € (nav obligāti)',since:'Sākuma datums',startC:'Sākt skaitīt',
+qP:['Smēķēšana','Alkohols','Masturbācija un porno','Saldumi','Sociālie tīkli','Azartspēles'],
+goal:'Mērķis',record:'Rekords',rel:'Atkrišanas',saved:'Ietaupīts',year:'Gadā',relBtn:'Man bija atkrišana',resetQ:'Atiestatīt skaitītāju?',yes:'Jā, bija atkrišana',cancel:'Atcelt',restart:'Sākam no jauna. Tavs rekords: {n}. Tu vari to pārspēt!',
+warn:'Ja ir spēcīga atkarība no alkohola, pēkšņa atmešana var būt bīstama. Vispirms konsultējies ar ārstu.',qRing:'vidējais progress līdz nākamajam mērķim',money:'kopā ietaupīts',qEmpty:'Izvēlies ieradumu, no kura vēlies atbrīvoties.',h:'h',m:'min',
+pT:'Profils',guide:'Rādīt pamācību',close:'Aizvērt',next:'Tālāk',go:'Sākt',
+o1t:'Laipni lūdzam New Life',o1d:'Trīs sadaļas: ieradumi, sports un kaitīgu ieradumu atmešana. Katrai ir savs aplis, kas progresējot kļūst no sarkana zaļš.',
+o2t:'Ikdienas ieradumi',o2d:'Pievieno ieradumu un pieskaries dienai, lai to atzīmētu kā izpildītu. Var atzīmēt arī pagājušās dienas.',
+o3t:'Sports pa nedēļām',o3d:'Uzstādi mērķi, piemēram, “sporta zāle 3 reizes nedēļā”, un atzīmē treniņus. Katru pirmdienu skaitīšana sākas no jauna.',
+o4t:'Atmet kaitīgos ieradumus',o4d:'Skaitītājs rāda, cik ilgi turies un cik naudas esi ietaupījis. Atkrišana atiestata skaitītāju, bet rekords paliek.',
+o5t:'Viss pa rokai',o5d:'Pārslēdz sadaļas apakšējā izvēlnē. Profilā vari mainīt valodu un vēlreiz atvērt šo pamācību.',
+d:{zero:'dienu',one:'diena',other:'dienas'},x:{zero:'reižu',one:'reize',other:'reizes'}},
+
+lt:{tag:'Maži įpročiai, virstantys dideliais pokyčiais.',reg:'Registruotis',log:'Prisijungti',nm:'Vardas',em:'El. paštas',pw:'Slaptažodis (bent 6 simboliai)',npw:'Naujas slaptažodis (bent 6 simboliai)',create:'Sukurti paskyrą',enter:'Prisijungti',savepw:'Išsaugoti naują slaptažodį',forgot:'Pamiršote slaptažodį?',back:'Atgal',demo:'Demonstracinė versija: paskyros ir duomenys saugomi tik šioje naršyklėje.',lang:'Kalba',
+eEm:'Įveskite galiojantį el. pašto adresą',ePw:'Slaptažodį turi sudaryti bent 6 simboliai',eNm:'Įveskite savo vardą',eEx:'Šis el. paštas jau užregistruotas. Prisijunkite arba atkurkite slaptažodį.',eNf:'Paskyros su šiuo el. paštu nėra',eWr:'Neteisingas el. paštas arba slaptažodis',
+tH:'Įpročiai',tS:'Sportas',tQ:'Metu',tP:'Profilis',today:'Šiandien',dToday:'atlikta šiandien',best:'ilgiausia serija (dienos)',w7:'per 7 dienas',
+hPh:'Naujas įprotis, pvz., „Skaityti 20 minučių“',add:'Pridėti',hEmpty:'Įpročių dar nėra. Pradėk nuo vieno:',hP:['Išgerti 2 l vandens','Skaityti 20 minučių','Rytinė mankšta','Be telefono iki 10:00','Pasivaikščiojimas'],
+streak:'serija',noStreak:'pradėk seriją',del:'Ištrinti',deleted:'Ištrinta: {x}',undo:'Atšaukti',
+sT:'Sportas: savaitės tikslai',sSub:'Nustatyk, kiek kartų per savaitę nori sportuoti, ir žymėk treniruotes. Savaitė prasideda pirmadienį.',sName:'Sporto šaka ar veikla',sPh:'pvz., Sporto salė',perW:'Kartai per savaitę',addG:'Pridėti tikslą',
+sP:['Sporto salė','Bėgimas','Futbolas','Plaukimas','Joga','Dviratis','Boksas','Tenisas','Krepšinis','Tempimas'],
+thisW:'šią savaitę',left:'liko',gDone:'tikslas pasiektas',wRow:'Savaitės iš eilės',total:'Iš viso treniruočių',sRing:'savaitės tikslų',gMet:'pasiekti tikslai',wWeek:'treniruotės šią savaitę',sEmpty:'Pridėk pirmąjį tikslą, pvz., sporto salė 3 kartus per savaitę.',
+qT:'Metu',qSub:'Laikas be žalingo įpročio. Atkrytis nėra nesėkmė, o naujas bandymas: tavo rekordas išlieka.',qWhat:'Ką meti?',qPh:'pvz., Rūkymas',cost:'Išlaidos per dieną, € (neprivaloma)',since:'Pradžios data',startC:'Pradėti skaičiuoti',
+qP:['Rūkymas','Alkoholis','Masturbacija ir pornografija','Saldumynai','Socialiniai tinklai','Azartiniai lošimai'],
+goal:'Tikslas',record:'Rekordas',rel:'Atkryčiai',saved:'Sutaupyta',year:'Per metus',relBtn:'Buvo atkrytis',resetQ:'Nustatyti skaitiklį iš naujo?',yes:'Taip, buvo atkrytis',cancel:'Atšaukti',restart:'Pradedame iš naujo. Tavo rekordas: {n}. Tu gali jį pagerinti!',
+warn:'Esant stipriai priklausomybei nuo alkoholio, staigus nutraukimas gali būti pavojingas. Pirmiausia pasitark su gydytoju.',qRing:'vidutinė pažanga iki kito tikslo',money:'iš viso sutaupyta',qEmpty:'Pasirink įprotį, kurio nori atsikratyti.',h:'val.',m:'min.',
+pT:'Profilis',guide:'Rodyti instrukciją',close:'Uždaryti',next:'Toliau',go:'Pradėti',
+o1t:'Sveiki atvykę į New Life',o1d:'Trys skyriai: įpročiai, sportas ir žalingų įpročių metimas. Kiekvienas turi savo žiedą, kuris pažangai augant iš raudono tampa žalias.',
+o2t:'Kasdieniai įpročiai',o2d:'Pridėk įprotį ir paliesk dieną, kad pažymėtum ją kaip atliktą. Galima žymėti ir praėjusias dienas.',
+o3t:'Sportas savaitėmis',o3d:'Nustatyk tikslą, pvz., „sporto salė 3 kartus per savaitę“, ir žymėk treniruotes. Kiekvieną pirmadienį skaičiavimas prasideda iš naujo.',
+o4t:'Mesk žalingus įpročius',o4d:'Skaitiklis rodo, kiek laiko laikaisi ir kiek pinigų sutaupei. Atkrytis skaitiklį nunulina, bet rekordas lieka.',
+o5t:'Viskas po ranka',o5d:'Skyrius perjunk apatiniame meniu. Profilyje gali pakeisti kalbą ir vėl atidaryti šią instrukciją.',
+d:{one:'diena',few:'dienos',many:'dienos',other:'dienų'},x:{one:'kartas',few:'kartai',many:'karto',other:'kartų'}}
+};
+{const ED={en:'The start date cannot be in the future.',ru:'Дата начала не может быть в будущем.',uk:'Дата початку не може бути в майбутньому.',de:'Das Startdatum darf nicht in der Zukunft liegen.',fr:'La date de début ne peut pas être dans le futur.',es:'La fecha de inicio no puede ser futura.',it:'La data di inizio non può essere nel futuro.',pt:'A data de início não pode ser no futuro.',pl:'Data rozpoczęcia nie może być w przyszłości.',nl:'De startdatum kan niet in de toekomst liggen.',cs:'Datum začátku nemůže být v budoucnosti.',sk:'Dátum začiatku nemôže byť v budúcnosti.',sl:'Datum začetka ne sme biti v prihodnosti.',hr:'Datum početka ne može biti u budućnosti.',sr:'Датум почетка не може бити у будућности.',bg:'Началната дата не може да е в бъдещето.',ro:'Data de început nu poate fi în viitor.',hu:'A kezdés dátuma nem lehet a jövőben.',el:'Η ημερομηνία έναρξης δεν μπορεί να είναι στο μέλλον.',sv:'Startdatumet kan inte ligga i framtiden.',da:'Startdatoen kan ikke ligge i fremtiden.',nb:'Startdatoen kan ikke være i fremtiden.',fi:'Aloituspäivä ei voi olla tulevaisuudessa.',et:'Alguskuupäev ei saa olla tulevikus.',lv:'Sākuma datums nevar būt nākotnē.',lt:'Pradžios data negali būti ateityje.'};for(const l in ED)I[l].eDate=ED[l]}
+{const HP={en:'New habit',ru:'Новая привычка',uk:'Нова звичка',de:'Neue Gewohnheit',fr:'Nouvelle habitude',es:'Nuevo hábito',it:'Nuova abitudine',pt:'Novo hábito',pl:'Nowy nawyk',nl:'Nieuwe gewoonte',cs:'Nový návyk',sk:'Nový návyk',sl:'Nova navada',hr:'Nova navika',sr:'Нова навика',bg:'Нов навик',ro:'Obicei nou',hu:'Új szokás',el:'Νέα συνήθεια',sv:'Ny vana',da:'Ny vane',nb:'Ny vane',fi:'Uusi tapa',et:'Uus harjumus',lv:'Jauns ieradums',lt:'Naujas įprotis'};for(const l in HP)I[l].hPh=HP[l]}
+{const P={
+en:{trialLeft:'Free trial: {n} left',trialEnd:'Your free trial has ended.',pwT:'Unlock Sport and Quit',pwD:'Habits stay free forever. Weekly sport goals and quit trackers are part of Premium. Your data is kept.',month:'Monthly',year:'Yearly',perM:'per month',perY:'per year',save:'Save 33%',sub:'Subscribe',demoPay:'Demo: no real payment is made. In the app, payment will go through Google Play or the App Store.',subOn:'Premium active until {d}',cancelSub:'Cancel subscription',plans:'See plans'},
+ru:{trialLeft:'Пробный период: осталось {n}',trialEnd:'Пробный период закончился.',pwT:'Открой Спорт и Бросаю',pwD:'Привычки остаются бесплатными навсегда. Цели по спорту и счётчики отказа от вредных привычек входят в Premium. Твои данные сохранены.',month:'На месяц',year:'На год',perM:'в месяц',perY:'в год',save:'Выгода 33%',sub:'Оформить подписку',demoPay:'Демо: настоящая оплата не списывается. В приложении оплата будет через Google Play или App Store.',subOn:'Premium активен до {d}',cancelSub:'Отменить подписку',plans:'Выбрать подписку'},
+uk:{trialLeft:'Пробний період: залишилося {n}',trialEnd:'Пробний період закінчився.',pwT:'Відкрий Спорт і Кидаю',pwD:'Звички залишаються безкоштовними назавжди. Цілі зі спорту й лічильники відмови від шкідливих звичок входять у Premium. Твої дані збережено.',month:'На місяць',year:'На рік',perM:'на місяць',perY:'на рік',save:'Вигода 33%',sub:'Оформити підписку',demoPay:'Демо: справжня оплата не списується. У застосунку оплата буде через Google Play або App Store.',subOn:'Premium активний до {d}',cancelSub:'Скасувати підписку',plans:'Обрати підписку'},
+de:{trialLeft:'Gratis-Testphase: noch {n}',trialEnd:'Deine Gratis-Testphase ist abgelaufen.',pwT:'Sport und Aufhören freischalten',pwD:'Gewohnheiten bleiben für immer kostenlos. Wöchentliche Sportziele und Aufhör-Zähler gehören zu Premium. Deine Daten bleiben erhalten.',month:'Monatlich',year:'Jährlich',perM:'pro Monat',perY:'pro Jahr',save:'33 % sparen',sub:'Abonnieren',demoPay:'Demo: Es wird nichts abgebucht. In der App läuft die Zahlung über Google Play oder den App Store.',subOn:'Premium aktiv bis {d}',cancelSub:'Abo kündigen',plans:'Abos ansehen'},
+fr:{trialLeft:'Essai gratuit : encore {n}',trialEnd:'Ton essai gratuit est terminé.',pwT:'Débloque Sport et Arrêter',pwD:'Les habitudes restent gratuites pour toujours. Les objectifs sportifs hebdomadaires et les compteurs d’arrêt font partie de Premium. Tes données sont conservées.',month:'Mensuel',year:'Annuel',perM:'par mois',perY:'par an',save:'33 % d’économie',sub:'S’abonner',demoPay:'Démo : aucun paiement réel n’est effectué. Dans l’application, le paiement passera par Google Play ou l’App Store.',subOn:'Premium actif jusqu’au {d}',cancelSub:'Résilier l’abonnement',plans:'Voir les offres'},
+es:{trialLeft:'Prueba gratis: quedan {n}',trialEnd:'Tu prueba gratis ha terminado.',pwT:'Desbloquea Deporte y Dejar',pwD:'Los hábitos son gratis para siempre. Los objetivos deportivos semanales y los contadores para dejar malos hábitos forman parte de Premium. Tus datos se conservan.',month:'Mensual',year:'Anual',perM:'al mes',perY:'al año',save:'Ahorra un 33 %',sub:'Suscribirse',demoPay:'Demo: no se realiza ningún pago real. En la app, el pago se hará a través de Google Play o App Store.',subOn:'Premium activo hasta el {d}',cancelSub:'Cancelar suscripción',plans:'Ver planes'},
+it:{trialLeft:'Prova gratuita: mancano {n}',trialEnd:'La tua prova gratuita è terminata.',pwT:'Sblocca Sport e Smettere',pwD:'Le abitudini restano gratuite per sempre. Gli obiettivi sportivi settimanali e i contatori per smettere fanno parte di Premium. I tuoi dati sono conservati.',month:'Mensile',year:'Annuale',perM:'al mese',perY:'all’anno',save:'Risparmia il 33%',sub:'Abbonati',demoPay:'Demo: non viene addebitato alcun pagamento reale. Nell’app il pagamento avverrà tramite Google Play o App Store.',subOn:'Premium attivo fino al {d}',cancelSub:'Annulla abbonamento',plans:'Vedi i piani'},
+pt:{trialLeft:'Teste gratuito: faltam {n}',trialEnd:'O seu teste gratuito terminou.',pwT:'Desbloqueie Desporto e Deixar',pwD:'Os hábitos continuam gratuitos para sempre. As metas semanais de desporto e os contadores para deixar maus hábitos fazem parte do Premium. Os seus dados ficam guardados.',month:'Mensal',year:'Anual',perM:'por mês',perY:'por ano',save:'Poupe 33%',sub:'Subscrever',demoPay:'Demo: não é feito nenhum pagamento real. Na aplicação, o pagamento será feito através do Google Play ou da App Store.',subOn:'Premium ativo até {d}',cancelSub:'Cancelar subscrição',plans:'Ver planos'},
+pl:{trialLeft:'Darmowy okres próbny: zostało {n}',trialEnd:'Twój darmowy okres próbny się skończył.',pwT:'Odblokuj Sport i Rzucam',pwD:'Nawyki pozostają darmowe na zawsze. Tygodniowe cele sportowe i liczniki rzucania nałogów są częścią Premium. Twoje dane są zachowane.',month:'Miesięcznie',year:'Rocznie',perM:'miesięcznie',perY:'rocznie',save:'Oszczędzasz 33%',sub:'Wykup subskrypcję',demoPay:'Demo: żadna prawdziwa płatność nie jest pobierana. W aplikacji płatność odbędzie się przez Google Play lub App Store.',subOn:'Premium aktywne do {d}',cancelSub:'Anuluj subskrypcję',plans:'Zobacz plany'},
+nl:{trialLeft:'Gratis proefperiode: nog {n}',trialEnd:'Je gratis proefperiode is afgelopen.',pwT:'Ontgrendel Sport en Stoppen',pwD:'Gewoonten blijven altijd gratis. Wekelijkse sportdoelen en stoptellers horen bij Premium. Je gegevens blijven bewaard.',month:'Maandelijks',year:'Jaarlijks',perM:'per maand',perY:'per jaar',save:'Bespaar 33%',sub:'Abonneren',demoPay:'Demo: er wordt niets echt afgeschreven. In de app verloopt de betaling via Google Play of de App Store.',subOn:'Premium actief tot {d}',cancelSub:'Abonnement opzeggen',plans:'Bekijk abonnementen'},
+cs:{trialLeft:'Zkušební verze zdarma: zbývá {n}',trialEnd:'Tvoje zkušební verze zdarma skončila.',pwT:'Odemkni Sport a Přestávám',pwD:'Návyky zůstávají navždy zdarma. Týdenní sportovní cíle a počítadla zlozvyků jsou součástí Premium. Tvoje data zůstávají uložená.',month:'Měsíčně',year:'Ročně',perM:'měsíčně',perY:'ročně',save:'Ušetříš 33 %',sub:'Předplatit',demoPay:'Demo: žádná skutečná platba se neprovádí. V aplikaci bude platba probíhat přes Google Play nebo App Store.',subOn:'Premium aktivní do {d}',cancelSub:'Zrušit předplatné',plans:'Zobrazit tarify'},
+sk:{trialLeft:'Skúšobná verzia zdarma: zostáva {n}',trialEnd:'Tvoja skúšobná verzia zdarma skončila.',pwT:'Odomkni Šport a Prestávam',pwD:'Návyky zostávajú navždy zadarmo. Týždenné športové ciele a počítadlá zlozvykov sú súčasťou Premium. Tvoje údaje zostávajú uložené.',month:'Mesačne',year:'Ročne',perM:'mesačne',perY:'ročne',save:'Ušetríš 33 %',sub:'Predplatiť',demoPay:'Demo: neprebieha žiadna skutočná platba. V aplikácii bude platba prebiehať cez Google Play alebo App Store.',subOn:'Premium aktívne do {d}',cancelSub:'Zrušiť predplatné',plans:'Zobraziť tarify'},
+sl:{trialLeft:'Brezplačni preizkus: še {n}',trialEnd:'Tvoj brezplačni preizkus se je končal.',pwT:'Odkleni Šport in Opuščam',pwD:'Navade ostanejo za vedno brezplačne. Tedenski športni cilji in števci opuščanja so del Premium. Tvoji podatki ostanejo shranjeni.',month:'Mesečno',year:'Letno',perM:'na mesec',perY:'na leto',save:'Prihrani 33 %',sub:'Naroči se',demoPay:'Demo: dejansko plačilo se ne izvede. V aplikaciji bo plačilo potekalo prek Google Play ali App Store.',subOn:'Premium aktiven do {d}',cancelSub:'Prekliči naročnino',plans:'Prikaži pakete'},
+hr:{trialLeft:'Besplatno probno razdoblje: još {n}',trialEnd:'Tvoje besplatno probno razdoblje je isteklo.',pwT:'Otključaj Sport i Prestajem',pwD:'Navike zauvijek ostaju besplatne. Tjedni sportski ciljevi i brojači prestanka dio su Premiuma. Tvoji podaci ostaju spremljeni.',month:'Mjesečno',year:'Godišnje',perM:'mjesečno',perY:'godišnje',save:'Uštedi 33 %',sub:'Pretplati se',demoPay:'Demo: ne naplaćuje se stvarni iznos. U aplikaciji će se plaćanje obavljati putem Google Playa ili App Storea.',subOn:'Premium aktivan do {d}',cancelSub:'Otkaži pretplatu',plans:'Pogledaj pakete'},
+sr:{trialLeft:'Бесплатан пробни период: још {n}',trialEnd:'Твој бесплатни пробни период је истекао.',pwT:'Откључај Спорт и Остављам',pwD:'Навике заувек остају бесплатне. Недељни спортски циљеви и бројачи остављања део су Premium-а. Твоји подаци остају сачувани.',month:'Месечно',year:'Годишње',perM:'месечно',perY:'годишње',save:'Уштеди 33 %',sub:'Претплати се',demoPay:'Демо: не наплаћује се стварни износ. У апликацији ће се плаћање обављати преко Google Play-а или App Store-а.',subOn:'Premium активан до {d}',cancelSub:'Откажи претплату',plans:'Погледај пакете'},
+bg:{trialLeft:'Безплатен пробен период: остават {n}',trialEnd:'Безплатният пробен период изтече.',pwT:'Отключи Спорт и Отказвам',pwD:'Навиците остават безплатни завинаги. Седмичните спортни цели и броячите за отказване са част от Premium. Данните ти се пазят.',month:'Месечно',year:'Годишно',perM:'на месец',perY:'на година',save:'Спестяваш 33%',sub:'Абонирай се',demoPay:'Демо: не се извършва реално плащане. В приложението плащането ще минава през Google Play или App Store.',subOn:'Premium е активен до {d}',cancelSub:'Откажи абонамента',plans:'Виж плановете'},
+ro:{trialLeft:'Perioadă de probă gratuită: mai sunt {n}',trialEnd:'Perioada ta de probă gratuită s-a încheiat.',pwT:'Deblochează Sport și Renunț',pwD:'Obiceiurile rămân gratuite pentru totdeauna. Obiectivele sportive săptămânale și contoarele de renunțare fac parte din Premium. Datele tale sunt păstrate.',month:'Lunar',year:'Anual',perM:'pe lună',perY:'pe an',save:'Economisești 33%',sub:'Abonează-te',demoPay:'Demo: nu se face nicio plată reală. În aplicație, plata se va face prin Google Play sau App Store.',subOn:'Premium activ până la {d}',cancelSub:'Anulează abonamentul',plans:'Vezi abonamentele'},
+hu:{trialLeft:'Ingyenes próbaidőszak: még {n}',trialEnd:'Az ingyenes próbaidőszakod lejárt.',pwT:'Oldd fel a Sport és a Leszokás részt',pwD:'A szokások örökre ingyenesek maradnak. A heti sportcélok és a leszokásszámlálók a Premium részei. Az adataid megmaradnak.',month:'Havi',year:'Éves',perM:'havonta',perY:'évente',save:'33% megtakarítás',sub:'Előfizetés',demoPay:'Demó: valódi fizetés nem történik. Az alkalmazásban a fizetés a Google Playen vagy az App Store-on keresztül zajlik majd.',subOn:'Premium aktív eddig: {d}',cancelSub:'Előfizetés lemondása',plans:'Csomagok megtekintése'},
+el:{trialLeft:'Δωρεάν δοκιμή: απομένουν {n}',trialEnd:'Η δωρεάν δοκιμή σου έληξε.',pwT:'Ξεκλείδωσε Άθληση και Κόβω',pwD:'Οι συνήθειες μένουν δωρεάν για πάντα. Οι εβδομαδιαίοι αθλητικοί στόχοι και οι μετρητές για το κόψιμο κακών συνηθειών ανήκουν στο Premium. Τα δεδομένα σου διατηρούνται.',month:'Μηνιαία',year:'Ετήσια',perM:'τον μήνα',perY:'τον χρόνο',save:'Εξοικονόμηση 33%',sub:'Εγγραφή συνδρομής',demoPay:'Δοκιμαστικό: δεν γίνεται πραγματική χρέωση. Στην εφαρμογή η πληρωμή θα γίνεται μέσω Google Play ή App Store.',subOn:'Το Premium είναι ενεργό έως {d}',cancelSub:'Ακύρωση συνδρομής',plans:'Δες τα πακέτα'},
+sv:{trialLeft:'Gratis provperiod: {n} kvar',trialEnd:'Din gratis provperiod har gått ut.',pwT:'Lås upp Träning och Sluta',pwD:'Vanor är gratis för alltid. Veckomål för träning och sluta-räknare ingår i Premium. Dina data sparas.',month:'Månadsvis',year:'Årsvis',perM:'per månad',perY:'per år',save:'Spara 33 %',sub:'Prenumerera',demoPay:'Demo: ingen riktig betalning görs. I appen sker betalningen via Google Play eller App Store.',subOn:'Premium aktivt till {d}',cancelSub:'Avsluta prenumeration',plans:'Se abonnemang'},
+da:{trialLeft:'Gratis prøveperiode: {n} tilbage',trialEnd:'Din gratis prøveperiode er udløbet.',pwT:'Lås op for Sport og Stop',pwD:'Vaner er gratis for altid. Ugentlige sportsmål og stop-tællere er en del af Premium. Dine data bevares.',month:'Månedlig',year:'Årlig',perM:'om måneden',perY:'om året',save:'Spar 33 %',sub:'Abonner',demoPay:'Demo: der trækkes ingen rigtig betaling. I appen sker betalingen via Google Play eller App Store.',subOn:'Premium aktiv indtil {d}',cancelSub:'Opsig abonnement',plans:'Se abonnementer'},
+nb:{trialLeft:'Gratis prøveperiode: {n} igjen',trialEnd:'Den gratis prøveperioden er over.',pwT:'Lås opp Trening og Slutte',pwD:'Vaner er gratis for alltid. Ukentlige treningsmål og slutte-tellere er en del av Premium. Dataene dine beholdes.',month:'Månedlig',year:'Årlig',perM:'per måned',perY:'per år',save:'Spar 33 %',sub:'Abonner',demoPay:'Demo: ingen ekte betaling trekkes. I appen skjer betalingen via Google Play eller App Store.',subOn:'Premium aktiv til {d}',cancelSub:'Avslutt abonnement',plans:'Se abonnementer'},
+fi:{trialLeft:'Ilmainen kokeilu: {n} jäljellä',trialEnd:'Ilmainen kokeilusi on päättynyt.',pwT:'Avaa Liikunta ja Lopetan',pwD:'Tavat pysyvät ilmaisina ikuisesti. Viikoittaiset liikuntatavoitteet ja lopettamislaskurit kuuluvat Premiumiin. Tietosi säilyvät.',month:'Kuukausittain',year:'Vuosittain',perM:'kuukaudessa',perY:'vuodessa',save:'Säästä 33 %',sub:'Tilaa',demoPay:'Demo: oikeaa maksua ei veloiteta. Sovelluksessa maksu tapahtuu Google Playn tai App Storen kautta.',subOn:'Premium voimassa {d} asti',cancelSub:'Peru tilaus',plans:'Katso tilaukset'},
+et:{trialLeft:'Tasuta prooviperiood: jäänud {n}',trialEnd:'Sinu tasuta prooviperiood on läbi.',pwT:'Ava Sport ja Loobun',pwD:'Harjumused jäävad igaveseks tasuta. Nädala spordieesmärgid ja loobumisloendurid kuuluvad Premiumi. Sinu andmed säilivad.',month:'Kuupakett',year:'Aastapakett',perM:'kuus',perY:'aastas',save:'Säästa 33%',sub:'Telli',demoPay:'Demo: päris makset ei tehta. Rakenduses toimub makse Google Play või App Store’i kaudu.',subOn:'Premium kehtib kuni {d}',cancelSub:'Tühista tellimus',plans:'Vaata pakette'},
+lv:{trialLeft:'Bezmaksas izmēģinājums: atlicis {n}',trialEnd:'Tavs bezmaksas izmēģinājums ir beidzies.',pwT:'Atbloķē Sportu un Atmešanu',pwD:'Ieradumi paliek bez maksas uz visiem laikiem. Nedēļas sporta mērķi un atmešanas skaitītāji ir daļa no Premium. Tavi dati tiek saglabāti.',month:'Mēneša plāns',year:'Gada plāns',perM:'mēnesī',perY:'gadā',save:'Ietaupi 33%',sub:'Abonēt',demoPay:'Demo: īsts maksājums netiek veikts. Lietotnē maksājums notiks caur Google Play vai App Store.',subOn:'Premium aktīvs līdz {d}',cancelSub:'Atcelt abonementu',plans:'Skatīt plānus'},
+lt:{trialLeft:'Nemokamas bandomasis laikotarpis: liko {n}',trialEnd:'Tavo nemokamas bandomasis laikotarpis baigėsi.',pwT:'Atrakink Sportą ir Metimą',pwD:'Įpročiai lieka nemokami visam laikui. Savaitės sporto tikslai ir metimo skaitikliai priklauso Premium. Tavo duomenys išsaugomi.',month:'Mėnesinis',year:'Metinis',perM:'per mėnesį',perY:'per metus',save:'Sutaupyk 33 %',sub:'Prenumeruoti',demoPay:'Demo: tikras mokėjimas nevykdomas. Programėlėje mokėjimas vyks per Google Play arba App Store.',subOn:'Premium aktyvus iki {d}',cancelSub:'Atšaukti prenumeratą',plans:'Peržiūrėti planus'}};
+for(const l in P)Object.assign(I[l],P[l])}
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LANGS=[['en','English'],['ru','Русский'],['uk','Українська'],['de','Deutsch'],['fr','Français'],['es','Español'],['it','Italiano'],['pt','Português'],['pl','Polski'],['nl','Nederlands'],['cs','Čeština'],['sk','Slovenčina'],['sl','Slovenščina'],['hr','Hrvatski'],['sr','Српски'],['bg','Български'],['ro','Română'],['hu','Magyar'],['el','Ελληνικά'],['sv','Svenska'],['da','Dansk'],['nb','Norsk'],['fi','Suomi'],['et','Eesti'],['lv','Latviešu'],['lt','Lietuvių']];
+const CYR={ru:1,uk:1,bg:1,sr:1};
+let L='en';
+const tr=k=>{if(k==='brand')return 'New Life';const v=I[L]&&I[L][k];return v!==undefined?v:(I.en[k]!==undefined?I.en[k]:k)};
+const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]!==undefined?o[k]:m);
+const PR={};
+function pl(key,n){const f=tr(key);let r='other';try{r=(PR[L]||(PR[L]=new Intl.PluralRules(L))).select(n)}catch(e){r=n===1?'one':'other'}return f[r]!==undefined?f[r]:f.other}
+const days=n=>`${n} ${pl('d',n)}`;
+const money=x=>{try{return new Intl.NumberFormat(L,{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(x)}catch(e){return '€'+Math.round(x)}};
+const wd=d=>{try{const s=new Intl.DateTimeFormat(L,{weekday:'short'}).format(d).replace(/\./g,'');return s.charAt(0).toUpperCase()+s.slice(1)}catch(e){return ['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()]}};
+const longDate=d=>{try{return new Intl.DateTimeFormat(L,{day:'numeric',month:'long'}).format(d)}catch(e){return d.toDateString()}};
+function detectLang(){
+  const saved=st.get('ritm_lang');if(saved&&I[saved])return saved;
+  const ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en']);
+  for(const l of ls){let b=String(l).toLowerCase().split('-')[0];if(b==='no'||b==='nn')b='nb';if(I[b])return b}
+  return 'en';
+}
+
+const mem={};
+const st={
+  get(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):(mem[k]??null)}catch(e){return mem[k]??null}},
+  set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function hash(s){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ritm:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(e){let h=0;for(const c of 'ritm:'+s)h=(h*31+c.charCodeAt(0))|0;return 'f'+h}
+}
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const DAY=864e5,MS=[1,3,7,14,30,60,90,180,365];
+
+let user=null,data={habits:[],goals:[],quits:[]},mode='register',undoFn=null,toastT=null,qConfirm=null,tab='h';
+const save=()=>{if(user)st.set('ritm_data_'+user,data)};
+
+/* ---------- i18n apply ---------- */
+function langOptions(sel){sel.innerHTML=LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('');sel.value=L}
+function applyI18n(){
+  document.documentElement.lang=L;
+  document.title='New Life: Habit Tracker';
+  $$('[data-i]').forEach(el=>{el.textContent=tr(el.dataset.i)});
+  $$('[data-ip]').forEach(el=>{el.placeholder=tr(el.dataset.ip)});
+  $$('[data-ia]').forEach(el=>{el.setAttribute('aria-label',tr(el.dataset.ia))});
+  $('#logout').textContent=fmt('{a}',{a:logoutLabel()});
+  $('#alang').value=L;$('#plang').value=L;
+  const gv=$('#gtarget').value||'3';
+  $('#gtarget').innerHTML=[1,2,3,4,5,6,7].map(n=>`<option value="${n}">${n} ${esc(pl('x',n))}</option>`).join('');
+  $('#gtarget').value=gv;
+  $('#gchips').innerHTML=tr('sP').map(t=>`<button type="button" data-gp="${esc(t)}">${esc(t)}</button>`).join('');
+  $('#qchips').innerHTML=tr('qP').map(t=>`<button type="button" data-qp="${esc(t)}">${esc(t)}</button>`).join('');
+  $('#tundo').textContent=tr('undo');
+  if(!$('#qerr').hidden)$('#qerr').textContent=tr('eDate');
+  setMode(mode,true);
+  if(!$('#ob').hidden)drawOb();
+}
+function logoutLabel(){const m={en:'Log out',ru:'Выйти',uk:'Вийти',de:'Abmelden',fr:'Se déconnecter',es:'Cerrar sesión',it:'Esci',pt:'Terminar sessão',pl:'Wyloguj się',nl:'Uitloggen',cs:'Odhlásit se',sk:'Odhlásiť sa',sl:'Odjava',hr:'Odjavi se',sr:'Одјави се',bg:'Изход',ro:'Deconectare',hu:'Kijelentkezés',el:'Αποσύνδεση',sv:'Logga ut',da:'Log ud',nb:'Logg ut',fi:'Kirjaudu ulos',et:'Logi välja',lv:'Iziet',lt:'Atsijungti'};return m[L]||m.en}
+
+/* ---------- toast ---------- */
+function toast(msg,undo){
+  undoFn=undo||null;$('#tundo').hidden=!undo;$('#tmsg').textContent=msg;
+  $('#toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('show'),5000);
+}
+$('#tundo').addEventListener('click',()=>{if(undoFn){undoFn();undoFn=null;save();renderAll()}$('#toast').classList.remove('show')});
+
+/* ---------- rings ---------- */
+$$('.rslot').forEach(el=>{const k=el.closest('.ringcard').id.slice(3);el.outerHTML=`<svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bgc" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="fg" id="a-${k}" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="326.7" stroke-dashoffset="326.7"/><text class="big" id="p-${k}" x="60" y="62" text-anchor="middle" dominant-baseline="middle">0%</text></svg>`});
+function setRing(k,p){
+  p=Math.max(0,Math.min(100,Math.round(p)));
+  $('#rc-'+k).style.setProperty('--pc',`hsl(${Math.round(p*1.2)} 75% ${p>40&&p<80?52:58}%)`);
+  $('#a-'+k).style.strokeDashoffset=326.7*(1-p/100);
+  const t=$('#p-'+k);t.textContent=p+'%';t.style.fontSize='';
+  try{const w=t.getComputedTextLength();if(w>78)t.style.fontSize=(22*78/w).toFixed(1)+'px'}catch(e){}
+}
+
+/* ---------- habits ---------- */
+function last7(){const out=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);out.push({k:key(d),w:wd(d),n:d.getDate()})}return out}
+function streak(h){const set=new Set(h.done);const d=new Date();d.setHours(12,0,0,0);if(!set.has(key(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(key(d))){n++;d.setDate(d.getDate()-1)}return n}
+function bestStreak(h){const ds=[...new Set(h.done)].sort();let best=0,cur=0,prev=null;for(const k of ds){const t=new Date(k+'T12:00');if(prev&&(t-prev)/DAY<1.5)cur++;else cur=1;best=Math.max(best,cur);prev=t}return best}
+function renderHabits(){
+  const ds=last7(),tk=key(new Date()),hs=data.habits;
+  $('#title').textContent=`${tr('today')}, ${longDate(new Date())}`;
+  const done=hs.filter(h=>h.done.includes(tk)).length;
+  setRing('h',hs.length?done/hs.length*100:0);
+  $('#cnt-h').textContent=`${done}/${hs.length}`;
+  $('#best-h').textContent=hs.reduce((m,h)=>Math.max(m,bestStreak(h)),0);
+  const wk=ds.map(d=>d.k),tot=hs.length*7,marks=hs.reduce((s,h)=>s+h.done.filter(k=>wk.includes(k)).length,0);
+  $('#w7-h').textContent=(tot?Math.round(marks/tot*100):0)+'%';
+  $('#habits').innerHTML=hs.length?hs.map(h=>{const s=streak(h);
+    return `<div class="item" data-id="${h.id}"><div class="hh"><span class="hn">${esc(h.name)}</span>
+      <span class="streak${s>=3?' hot':''}">${s?esc(tr('streak'))+': '+esc(days(s)):esc(tr('noStreak'))}</span>
+      <button class="x" data-del aria-label="${esc(tr('del'))}">×</button></div>
+      <div class="days">${ds.map(d=>{const on=h.done.includes(d.k);return `<button class="day${on?' on':''}${d.k===tk?' today':''}" data-day="${d.k}" aria-pressed="${on}" aria-label="${esc(d.w)} ${d.n}"><small>${esc(d.w)}</small>${d.n}</button>`}).join('')}</div></div>`}).join('')
+  :`<div class="empty">${esc(tr('hEmpty'))}<div class="chips">${tr('hP').map(t=>`<button data-preset="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
+}
+function addHabit(name){name=name.trim();if(!name)return;data.habits.push({id:uid(),name,done:[]});save();renderHabits()}
+$('#add').addEventListener('submit',e=>{e.preventDefault();addHabit($('#newh').value);$('#newh').value=''});
+$('#habits').addEventListener('click',e=>{
+  const pre=e.target.closest('[data-preset]');if(pre){addHabit(pre.dataset.preset);return}
+  const card=e.target.closest('.item');if(!card)return;
+  const i=data.habits.findIndex(h=>h.id===card.dataset.id);if(i<0)return;const h=data.habits[i];
+  const day=e.target.closest('[data-day]');
+  if(day){const k=day.dataset.day;h.done=h.done.includes(k)?h.done.filter(x=>x!==k):[...h.done,k];save();renderHabits();return}
+  if(e.target.closest('[data-del]')){data.habits.splice(i,1);save();renderHabits();toast(fmt(tr('deleted'),{x:h.name}),()=>data.habits.splice(i,0,h))}
+});
+
+/* ---------- sport ---------- */
+function monday(off=0){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return d}
+function weekKeys(off=0){const m=monday(off);return [0,1,2,3,4,5,6].map(i=>{const d=new Date(m);d.setDate(m.getDate()+i);return {k:key(d),w:wd(d),n:d.getDate()}})}
+const inWeek=(g,off)=>{const ks=weekKeys(off).map(x=>x.k);return g.done.filter(k=>ks.includes(k)).length};
+function weekStreak(g){let off=inWeek(g,0)>=g.target?0:-1,n=0;while(n<520&&inWeek(g,off)>=g.target){n++;off--}return n}
+function renderGoals(){
+  const ds=weekKeys(0),tk=key(new Date()),gs=data.goals;
+  let sumT=0,sumC=0,met=0,wk=0;
+  gs.forEach(g=>{const c=inWeek(g,0);sumT+=g.target;sumC+=Math.min(c,g.target);wk+=c;if(c>=g.target)met++});
+  setRing('s',sumT?sumC/sumT*100:0);
+  $('#met-s').textContent=`${met}/${gs.length}`;$('#wk-s').textContent=wk;
+  $('#gempty').hidden=gs.length>0;
+  $('#goals').innerHTML=gs.map(g=>{
+    const c=inWeek(g,0),pct=Math.min(100,c/g.target*100),left=Math.max(0,g.target-c),ws=weekStreak(g);
+    const col=`hsl(${Math.round(pct*1.2)} 75% 58%)`;
+    return `<div class="item" data-g="${g.id}">
+      <div class="hh"><span class="hn">${esc(g.name)}</span><button class="x" data-gdel aria-label="${esc(tr('del'))}">×</button></div>
+      <div class="gcount"><b>${c}<small> / ${g.target}</small></b><span>${esc(tr('thisW'))}</span>
+        <span class="gstat${left?'':' ok'}">${left?esc(tr('left'))+': '+left:esc(tr('gDone'))+' ✓'}</span></div>
+      <div class="bar"><i style="width:${pct.toFixed(1)}%;background:${col}"></i></div>
+      <div class="days">${ds.map(d=>{const on=g.done.includes(d.k),fut=d.k>tk;return `<button class="day${on?' on':''}${d.k===tk?' today':''}" data-gday="${d.k}" aria-pressed="${on}" aria-label="${esc(d.w)} ${d.n}"${fut?' disabled':''}><small>${esc(d.w)}</small>${d.n}</button>`}).join('')}</div>
+      <div class="qmeta"><span>${esc(tr('wRow'))}: <b>${ws}</b></span><span>${esc(tr('total'))}: <b>${g.done.length}</b></span></div>
+    </div>`}).join('');
+}
+$('#gchips').addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(b){$('#gname').value=b.dataset.gp;$('#gtarget').focus()}});
+$('#gadd').addEventListener('submit',e=>{e.preventDefault();const name=$('#gname').value.trim();if(!name){$('#gname').focus();return}
+  data.goals.push({id:uid(),name,target:Math.min(7,Math.max(1,+$('#gtarget').value||3)),done:[]});$('#gname').value='';save();renderGoals()});
+$('#goals').addEventListener('click',e=>{
+  const card=e.target.closest('.item');if(!card)return;
+  const i=data.goals.findIndex(g=>g.id===card.dataset.g);if(i<0)return;const g=data.goals[i];
+  const day=e.target.closest('[data-gday]');
+  if(day&&!day.disabled){const k=day.dataset.gday;g.done=g.done.includes(k)?g.done.filter(x=>x!==k):[...g.done,k];save();renderGoals();return}
+  if(e.target.closest('[data-gdel]')){data.goals.splice(i,1);save();renderGoals();toast(fmt(tr('deleted'),{x:g.name}),()=>data.goals.splice(i,0,g))}
+});
+
+/* ---------- quit ---------- */
+function qInfo(q,now){
+  const el=Math.max(0,now-q.start),d=Math.floor(el/DAY);
+  const next=MS.find(x=>x>d)||Math.ceil((d+1)/365)*365;
+  const prev=next>365?next-365:([0,...MS].filter(x=>x<=d).pop()||0);
+  const pr=Math.max(0,Math.min(100,(el/DAY-prev)/(next-prev)*100));
+  return {el,d,h:Math.floor(el%DAY/36e5),m:Math.floor(el%36e5/6e4),next,pr,best:Math.floor(Math.max(q.best||0,el)/DAY),saved:(q.savedPrev||0)+(q.cost?q.cost*el/DAY:0)};
+}
+function renderQuits(){
+  const now=Date.now(),qs=data.quits;
+  const infos=qs.map(q=>qInfo(q,now));
+  setRing('q',infos.length?infos.reduce((s,x)=>s+x.pr,0)/infos.length:0);
+  $('#money-q').textContent=money(infos.reduce((s,x)=>s+x.saved,0));
+  $('#rec-q').textContent=days(infos.reduce((m,x)=>Math.max(m,x.best),0));
+  $('#qempty').hidden=qs.length>0;
+  $('#quits').innerHTML=qs.map((q,i)=>{const x=infos[i],left=x.next-x.d;
+    return `<div class="item" data-q="${q.id}">
+      <div class="hh"><span class="hn">${esc(q.name)}</span><button class="x" data-qdel aria-label="${esc(tr('del'))}">×</button></div>
+      <div class="qtime"><b>${x.d}</b> ${esc(pl('d',x.d))} <span>${x.h} ${esc(tr('h'))} ${x.m} ${esc(tr('m'))}</span></div>
+      <div class="bar" role="progressbar" aria-valuenow="${Math.round(x.pr)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${x.pr.toFixed(1)}%"></i></div>
+      <div class="qnext">${esc(tr('goal'))}: ${esc(days(x.next))} · ${esc(tr('left'))}: ${esc(days(left))}</div>
+      <div class="qmeta"><span>${esc(tr('record'))}: <b>${esc(days(x.best))}</b></span><span>${esc(tr('rel'))}: <b>${q.relapses.length}</b></span>${q.cost?`<span>${esc(tr('saved'))}: <b>${esc(money(x.saved))}</b></span><span>${esc(tr('year'))}: <b>${esc(money(q.cost*365))}</b></span>`:''}</div>
+      ${qConfirm===q.id?`<div class="qconfirm">${esc(tr('resetQ'))}<button class="danger" data-qyes>${esc(tr('yes'))}</button><button data-qno>${esc(tr('cancel'))}</button></div>`:`<button class="ghost wide" data-qrel>${esc(tr('relBtn'))}</button>`}
+    </div>`}).join('');
+}
+$('#qchips').addEventListener('click',e=>{const b=e.target.closest('[data-qp]');if(b){$('#qname').value=b.dataset.qp;$('#qcost').focus()}});
+$('#qadd').addEventListener('submit',e=>{
+  e.preventDefault();const name=$('#qname').value.trim();if(!name){$('#qname').focus();return}
+  const now=Date.now(),sv=$('#qstart').value;let start=now;
+  if(sv&&sv>key(new Date())){$('#qerr').textContent=tr('eDate');$('#qerr').hidden=false;$('#qstart').focus();return}
+  $('#qerr').hidden=true;
+  if(sv&&sv!==key(new Date())){const t=new Date(sv+'T00:00').getTime();if(!isNaN(t))start=Math.min(t,now)}
+  data.quits.push({id:uid(),name,cost:Math.max(0,parseFloat($('#qcost').value)||0),start,best:0,relapses:[],savedPrev:0,v2:true});
+  $('#qname').value='';$('#qcost').value='';$('#qstart').value=key(new Date());save();renderQuits();
+});
+$('#quits').addEventListener('click',e=>{
+  const card=e.target.closest('.item');if(!card)return;
+  const i=data.quits.findIndex(q=>q.id===card.dataset.q);if(i<0)return;const q=data.quits[i];
+  if(e.target.closest('[data-qrel]')){qConfirm=q.id;renderQuits();return}
+  if(e.target.closest('[data-qno]')){qConfirm=null;renderQuits();return}
+  if(e.target.closest('[data-qyes]')){
+    const old={start:q.start,best:q.best,rel:q.relapses.slice(),sp:q.savedPrev||0},now=Date.now();
+    q.savedPrev=Math.max(0,(q.savedPrev||0)+q.cost*(now-q.start)/DAY-q.cost);
+    q.best=Math.max(q.best||0,now-q.start);q.relapses.push(now);q.start=now;qConfirm=null;save();renderQuits();
+    toast(fmt(tr('restart'),{n:days(Math.floor(q.best/DAY))}),()=>{q.start=old.start;q.best=old.best;q.relapses=old.rel;q.savedPrev=old.sp});return;
+  }
+  if(e.target.closest('[data-qdel]')){data.quits.splice(i,1);save();renderQuits();toast(fmt(tr('deleted'),{x:q.name}),()=>data.quits.splice(i,0,q))}
+});
+setInterval(()=>{if(user&&!document.hidden&&!qConfirm)renderQuits()},30000);
+
+$('#qstart').addEventListener('input',()=>{$('#qerr').hidden=true});
+/* ---------- subscription (demo billing) ---------- */
+const TRIAL=3*DAY,PRICE={m:4.99,y:40};
+let pwOpen=false,selPlan='y';
+const subActive=()=>!!(data.sub&&data.sub.until>Date.now());
+const inTrial=()=>Date.now()<(data.trialStart||0)+TRIAL;
+const hasAccess=()=>subActive()||inTrial();
+const money2=x=>{try{return new Intl.NumberFormat(L,{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2}).format(x)}catch(e){return '€'+x.toFixed(2)}};
+const dateStr=t=>{try{return new Intl.DateTimeFormat(L,{day:'numeric',month:'long',year:'numeric'}).format(new Date(t))}catch(e){return new Date(t).toDateString()}};
+function trialLeftStr(){const ms=(data.trialStart||0)+TRIAL-Date.now();return ms>=DAY?days(Math.ceil(ms/DAY)):`${Math.max(1,Math.ceil(ms/36e5))} ${tr('h')}`}
+function paywallHTML(locked){
+  return `<div class="card pw"><div class="pwhead"><span class="pbadge">Premium</span><span>${esc(locked?tr('trialEnd'):fmt(tr('trialLeft'),{n:trialLeftStr()}))}</span></div>
+  <h2>${esc(tr('pwT'))}</h2><p class="sub" style="margin:0 0 18px">${esc(tr('pwD'))}</p>
+  <div class="plans">
+    <button class="plan${selPlan==='m'?' on':''}" data-plan="m" aria-pressed="${selPlan==='m'}"><b>${esc(tr('month'))}</b><span class="price">${esc(money2(PRICE.m))}</span><small>${esc(tr('perM'))}</small></button>
+    <button class="plan${selPlan==='y'?' on':''}" data-plan="y" aria-pressed="${selPlan==='y'}"><span class="ptag">${esc(tr('save'))}</span><b>${esc(tr('year'))}</b><span class="price">${esc(money2(PRICE.y))}</span><small>${esc(tr('perY'))} · ${esc(money2(PRICE.y/12))} ${esc(tr('perM'))}</small></button>
+  </div>
+  <button class="primary wide" data-sub>${esc(tr('sub'))}</button>
+  ${locked?'':`<button class="link" data-pwclose>${esc(tr('cancel'))}</button>`}
+  <p class="note">${esc(tr('demoPay'))}</p></div>`;
+}
+function renderGate(){
+  if(!user)return;
+  const acc=hasAccess(),sub=subActive();
+  ['s','q'].forEach(k=>{
+    const v=$('#v-'+k),slot=$('#pw-'+k);
+    v.querySelector('.grid').hidden=!acc;
+    slot.innerHTML=!acc?paywallHTML(true):(!sub&&pwOpen)?paywallHTML(false):(!sub)?`<div class="card pwbar"><span>${esc(fmt(tr('trialLeft'),{n:trialLeftStr()}))}</span><button class="ghost" data-plans>${esc(tr('plans'))}</button></div>`:'';
+  });
+  $$('.tlock').forEach(e=>e.toggleAttribute('hidden',acc));
+  const ps=$('#psub');
+  ps.innerHTML=sub?`<span>${esc(fmt(tr('subOn'),{d:dateStr(data.sub.until)}))}</span><button class="ghost" data-cancelsub>${esc(tr('cancelSub'))}</button>`
+    :`<span>${esc(inTrial()?fmt(tr('trialLeft'),{n:trialLeftStr()}):tr('trialEnd'))}</span><button class="ghost" data-plans>${esc(tr('plans'))}</button>`;
+}
+document.addEventListener('click',e=>{
+  if(!user)return;
+  const pl=e.target.closest('[data-plan]');if(pl){selPlan=pl.dataset.plan;renderGate();return}
+  if(e.target.closest('[data-plans]')){pwOpen=true;if(tab!=='s'&&tab!=='q')setTab('s');else renderGate();return}
+  if(e.target.closest('[data-pwclose]')){pwOpen=false;renderGate();return}
+  if(e.target.closest('[data-sub]')){data.sub={plan:selPlan,since:Date.now(),until:Date.now()+(selPlan==='y'?365:30)*DAY,demo:true};pwOpen=false;save();renderAll();toast(fmt(tr('subOn'),{d:dateStr(data.sub.until)}));return}
+  if(e.target.closest('[data-cancelsub]')){const old=data.sub;delete data.sub;save();renderAll();toast(tr('cancelSub'),()=>{data.sub=old});return}
+});
+setInterval(()=>{if(user&&!document.hidden)renderGate()},30000);
+/* ---------- tabs & profile ---------- */
+function renderAll(){renderHabits();renderGoals();renderQuits();renderGate();const u=(st.get('ritm_users')||{})[user]||{};$('#pname').textContent=u.name||'';$('#pemail').textContent=user||'';$('#uname').textContent=u.name||''}
+function setTab(k){
+  if(!['h','s','q','p'].includes(k))k='h';
+  tab=k;data.tab=k;save();
+  $$('.view').forEach(v=>{v.hidden=v.id!=='v-'+k});
+  $$('.tabbar button').forEach(b=>{const on=b.dataset.tab===k;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  window.scrollTo(0,0);renderAll();
+}
+$$('.tabbar button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+function changeLang(c){if(!I[c])return;L=c;st.set('ritm_lang',L);if(user){const us=st.get('ritm_users')||{};if(us[user]){us[user].lang=L;st.set('ritm_users',us)}}applyI18n();if(user)renderAll()}
+$('#alang').addEventListener('change',e=>changeLang(e.target.value));
+$('#plang').addEventListener('change',e=>changeLang(e.target.value));
+$('#pguide').addEventListener('click',()=>openGuide());
+$('#logout').addEventListener('click',()=>{pwOpen=false;st.set('ritm_session',null);user=null;data={habits:[],goals:[],quits:[]};$('#authform').reset();setMode('login');show(false)});
+
+/* ---------- auth ---------- */
+function setMode(m,keepErr){
+  mode=m;
+  $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  $('#namefield').hidden=m!=='register';
+  $('#asubmit').textContent=tr({register:'create',login:'enter',reset:'savepw'}[m]);
+  $('#plabel').textContent=tr(m==='reset'?'npw':'pw');
+  $('#apass').autocomplete=m==='login'?'current-password':'new-password';
+  $('#forgot').hidden=m!=='login';$('#back').hidden=m!=='reset';$('#back').textContent='← '+tr('back');
+  if(!keepErr)$('#aerr').textContent='';else if($('#aerr').dataset.k)$('#aerr').textContent=tr($('#aerr').dataset.k);
+}
+const aerr=k=>{$('#aerr').dataset.k=k;$('#aerr').textContent=tr(k)};
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>{$('#aerr').dataset.k='';setMode(b.dataset.mode)}));
+$('#forgot').addEventListener('click',()=>{$('#aerr').dataset.k='';setMode('reset');$('#apass').value='';$('#aemail').focus()});
+$('#back').addEventListener('click',()=>{$('#aerr').dataset.k='';setMode('login')});
+$('#authform').addEventListener('submit',async e=>{
+  e.preventDefault();$('#aerr').dataset.k='';
+  const name=$('#aname').value.trim(),email=$('#aemail').value.trim().toLowerCase(),pass=$('#apass').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return aerr('eEm');
+  if(pass.length<6)return aerr('ePw');
+  const users=st.get('ritm_users')||{},hp=await hash(pass);
+  let fresh=false;
+  if(mode==='register'){
+    if(!name)return aerr('eNm');
+    if(users[email]){setMode('login');$('#apass').value='';return aerr('eEx')}
+    users[email]={name,hash:hp,lang:L};st.set('ritm_users',users);fresh=true;
+  }else if(mode==='reset'){
+    if(!users[email])return aerr('eNf');
+    users[email].hash=hp;st.set('ritm_users',users);
+  }else{
+    if(!users[email]||users[email].hash!==hp)return aerr('eWr');
+  }
+  st.set('ritm_session',email);start(email);
+  if(fresh||!data.seen)openGuide();
+});
+function show(inApp){$('#app').hidden=!inApp;$('#auth').hidden=inApp}
+function start(email){
+  const users=st.get('ritm_users')||{};
+  user=email;
+  if(users[email]&&users[email].lang&&I[users[email].lang])L=users[email].lang;
+  else if(users[email]){users[email].lang=L;st.set('ritm_users',users)}
+  st.set('ritm_lang',L);
+  const d=st.get('ritm_data_'+email);data=d&&typeof d==='object'?d:{};
+  data.habits=Array.isArray(data.habits)?data.habits:[];data.goals=Array.isArray(data.goals)?data.goals:[];data.quits=Array.isArray(data.quits)?data.quits:[];
+  data.habits.forEach(h=>{h.done=Array.isArray(h.done)?h.done:[]});
+  if(!data.trialStart)data.trialStart=Date.now();
+  data.goals.forEach(g=>{g.done=Array.isArray(g.done)?g.done:[];g.target=Math.min(7,Math.max(1,+g.target||3))});
+  data.quits.forEach(q=>{q.relapses=Array.isArray(q.relapses)?q.relapses:[];q.best=+q.best||0;q.cost=+q.cost||0;q.start=+q.start||Date.now();if(typeof q.savedPrev!=='number')q.savedPrev=q.relapses.length&&q.cost?Math.max(0,q.cost*(q.best/DAY-1)):0;
+    if(!q.v2){let c=0;for(let i=1;i<q.relapses.length;i++)c+=Math.min(0,q.cost*((q.relapses[i]-q.relapses[i-1])/DAY-1));q.savedPrev=Math.max(0,q.savedPrev+c);q.v2=true}});
+  $('#qstart').value=key(new Date());$('#qstart').max=key(new Date());$('#qerr').hidden=true;
+  applyI18n();show(true);setTab(data.tab||'h');
+}
+
+
+/* ---------- onboarding scenes (JS timeline, 1.5x faster than before) ---------- */
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const seg=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+const lerp=(a,b,k)=>a+(b-a)*k;
+const hue=p=>`hsl(${Math.round(p*1.2)} 75% ${p>40&&p<80?52:58}%)`;
+const RC=251.33;
+const miniRing=cls=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="10"/><circle class="fg" cx="50" cy="50" r="40" fill="none" stroke-width="10" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${RC}" stroke-dashoffset="${RC}"/><text x="50" y="52" text-anchor="middle" dominant-baseline="middle" font-size="22">0%</text></svg>`;
+function setMini(svg,p){const c=hue(p);const f=svg.querySelector('.fg');f.style.strokeDashoffset=RC*(1-p/100);f.style.stroke=c;const tx=svg.querySelector('text');tx.textContent=Math.round(p)+'%';tx.style.fill=c}
+function ctr(el,stage){const a=el.getBoundingClientRect(),b=stage.getBoundingClientRect();return {x:a.left-b.left+a.width/2,y:a.top-b.top+a.height/2}}
+function fingerAt(f,x,y,sc,op){f.style.transform=`translate(${x}px,${y}px) scale(${sc})`;f.style.opacity=op}
+const OB=[
+ {dur:2800,
+  build:()=>`<div class="big3">${['tH','tS','tQ'].map(k=>`<div>${miniRing('r')}<span>${esc(tr(k))}</span></div>`).join('')}</div>`,
+  tick(t,st){const T=[100,67,83];st.querySelectorAll('.big3 svg').forEach((sv,i)=>setMini(sv,T[i]*ease(seg(t,.05+.1*i,.6+.05*i))))}},
+ {dur:2400,
+  build:()=>{const ds=last7();return `<div class="mk2"><div class="mrow">${miniRing('mring')}<div><div class="mbig" id="s2c">0/1</div><div class="mmute">${esc(tr('dToday'))}</div></div></div>
+   <div class="mrow" style="margin-bottom:8px"><span class="mname">${esc(tr('hP')[0])}</span><span class="mmute" id="s2s"></span></div>
+   <div class="mcells">${ds.map((d,i)=>`<div class="mc${i>=2&&i<6?' on':''}${i===6?' today':''}"><small>${esc(d.w)}</small>${d.n}</div>`).join('')}</div></div><span class="fing"></span>`},
+  init(st){const c=st.querySelectorAll('.mc')[6];this.p=ctr(c,st)},
+  tick(t,st){const P=this.p,f=st.querySelector('.fing'),done=t>=.47;
+   const k=ease(seg(t,.08,.4));const press=t>.43&&t<.5?.72:1;
+   fingerAt(f,lerp(P.x+60,P.x,k),lerp(P.y+80,P.y,k),press,t<.05?0:t<.6?1:1-seg(t,.6,.75));
+   st.querySelectorAll('.mc')[6].classList.toggle('on',done);
+   setMini(st.querySelector('.mring'),100*ease(seg(t,.47,.72)));
+   st.querySelector('#s2c').textContent=done?'1/1':'0/1';
+   st.querySelector('#s2s').textContent=tr('streak')+': '+days(done?5:4)}},
+ {dur:3000,
+  build:()=>`<div class="mk2"><div class="mrow"><span class="mname">${esc(tr('sP')[0])}</span><span class="mmute" id="s3g"></span></div>
+   <div><span class="mbig" id="s3c">0</span><span class="mmute"> / 3 · ${esc(tr('thisW'))}</span></div>
+   <div class="mbar2"><i id="s3b"></i></div>
+   <div class="mcells">${weekKeys(0).map(d=>`<div class="mc"><small>${esc(d.w)}</small>${d.n}</div>`).join('')}</div></div><span class="fing"></span>`,
+  init(st){const cs=st.querySelectorAll('.mc');this.p=[0,2,4].map(i=>ctr(cs[i],st))},
+  tick(t,st){const P=this.p,TT=[.22,.44,.66],f=st.querySelector('.fing');
+   const n=TT.filter(x=>t>=x+.02).length;
+   let x,y;
+   if(t<.2){const k=ease(seg(t,.04,.2));x=lerp(P[0].x+40,P[0].x,k);y=lerp(P[0].y+80,P[0].y,k)}
+   else if(t<.42){const k=ease(seg(t,.26,.42));x=lerp(P[0].x,P[1].x,k);y=P[0].y}
+   else{const k=ease(seg(t,.48,.64));x=lerp(P[1].x,P[2].x,k);y=P[1].y}
+   const press=TT.some(v=>t>v-.02&&t<v+.03)?.72:1;
+   fingerAt(f,x,y,press,t<.04?0:t<.72?1:1-seg(t,.72,.85));
+   const cs=st.querySelectorAll('.mc');[0,2,4].forEach((ci,j)=>cs[ci].classList.toggle('on',j<n));
+   st.querySelector('#s3c').textContent=n;
+   const b=st.querySelector('#s3b');b.style.width=(n/3*100)+'%';b.style.background=hue(n/3*100);
+   const g=st.querySelector('#s3g');g.textContent=n<3?tr('left')+': '+(3-n):tr('gDone')+' ✓';g.classList.toggle('mok',n>=3)}},
+ {dur:2800,
+  build:()=>`<div class="mk2"><div class="mrow"><span class="mname">${esc(tr('qP')[0])}</span><span class="mmute" id="s4ok"></span></div>
+   <div><span class="mbig" id="s4d">0</span> <span class="mmute" id="s4u"></span></div>
+   <div class="mbar2"><i id="s4b" style="background:var(--acc)"></i></div>
+   <div class="mmute">${esc(tr('goal'))}: ${esc(days(7))}</div>
+   <div style="margin-top:8px">${esc(tr('saved'))}: <b class="mok" id="s4m"></b> <span class="mmute">(8 €/${esc(pl('d',1))})</span></div></div><span class="coin">€</span>`,
+  tick(t,st){const x=7*ease(seg(t,.05,.72)),d=Math.floor(x+1e-9);
+   st.querySelector('#s4d').textContent=d;st.querySelector('#s4u').textContent=pl('d',d);
+   const b=st.querySelector('#s4b');b.style.transition='none';b.style.width=(x/7*100)+'%';
+   st.querySelector('#s4m').textContent=money(8*d);
+   const ok=st.querySelector('#s4ok');ok.textContent=t>.74?tr('gDone')+' ✓':'';ok.classList.toggle('mok',t>.74)}},
+ {dur:4000,
+  build:()=>`<div class="s5"><div class="s5scr"><svg class="ic s5ic"><use href="#ic-h"/></svg><div class="mbig" id="s5t" style="font-size:18px"></div></div>
+   <div class="mnav2">${[['h','tH'],['s','tS'],['q','tQ'],['p','tP']].map(([k,l])=>`<div class="mt"><svg class="ic"><use href="#ic-${k}"/></svg><span>${esc(tr(l))}</span></div>`).join('')}</div></div><span class="fing"></span>`,
+  init(st){this.p=[...st.querySelectorAll('.mt')].map(e=>ctr(e,st))},
+  tick(t,st){const i=Math.min(3,Math.floor(t*4)),lc=t*4-i,f=st.querySelector('.fing'),K=['h','s','q','p'],L=['tH','tS','tQ','tP'];
+   st.querySelectorAll('.mt').forEach((e,j)=>e.classList.toggle('on',j===i));
+   st.querySelector('.s5ic use').setAttribute('href','#ic-'+K[i]);
+   st.querySelector('#s5t').textContent=tr(L[i]);
+   const P=this.p[i];fingerAt(f,P.x,P.y,lc<.18?.72:1,lc<.35?1-seg(lc,.2,.35):0)}}
+];
+let obRaf=0;
+function runOb(){
+  cancelAnimationFrame(obRaf);const sc=OB[obI],st=$('#stage');
+  st.innerHTML=sc.build();if(sc.init)sc.init(st);
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now();
+  const loop=now=>{if($('#ob').hidden)return;try{sc.tick(rm?1:((now-t0)%sc.dur)/sc.dur,st)}catch(e){return}if(!rm)obRaf=requestAnimationFrame(loop)};
+  obRaf=requestAnimationFrame(loop);
+}
+
+/* ---------- onboarding ---------- */
+let obI=0;const OBN=5;
+function drawOb(){
+  $('#obt').textContent=tr(`o${obI+1}t`);$('#obd').textContent=tr(`o${obI+1}d`);
+  $('#obdots').innerHTML=Array.from({length:OBN},(_,i)=>`<i class="${i===obI?'on':''}"></i>`).join('');
+  $('#obprev').hidden=obI===0;$('#obprev').textContent=tr('back');
+  $('#obnext').textContent=obI===OBN-1?tr('go'):tr('next');
+  $('#obnext').classList.toggle('solo',obI===0);
+  runOb();
+}
+function openGuide(){obI=0;$('#ob').hidden=false;document.body.classList.add('noscroll');drawOb();setTimeout(()=>{try{$('#obnext').focus()}catch(e){}},50)}
+function closeGuide(){cancelAnimationFrame(obRaf);$('#ob').hidden=true;document.body.classList.remove('noscroll');if(user){data.seen=true;save()}}
+$('#obx').addEventListener('click',closeGuide);
+$('#obnext').addEventListener('click',()=>{if(obI<OBN-1){obI++;drawOb()}else closeGuide()});
+$('#obprev').addEventListener('click',()=>{if(obI>0){obI--;drawOb()}});
+$('#ob').addEventListener('click',e=>{if(e.target===$('#ob'))closeGuide()});
+document.addEventListener('keydown',e=>{if($('#ob').hidden)return;if(e.key==='Escape')closeGuide();else if(e.key==='ArrowRight'&&obI<OBN-1){obI++;drawOb()}else if(e.key==='ArrowLeft'&&obI>0){obI--;drawOb()}});
+let tx=null;
+$('#stage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('#stage').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(dx<-40&&obI<OBN-1){obI++;drawOb()}else if(dx>40&&obI>0){obI--;drawOb()}});
+
+/* ---------- boot ---------- */
+L=detectLang();
+langOptions($('#alang'));langOptions($('#plang'));
+applyI18n();
+const sess=st.get('ritm_session'),users0=st.get('ritm_users')||{};
+if(sess&&users0[sess]){start(sess);if(!data.seen)openGuide()}else{setMode('register');show(false)}
+try{document.fonts.ready.then(()=>{if(user)renderAll()})}catch(e){}
+}
+</script>
+</body>
+</html>
